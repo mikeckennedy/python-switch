@@ -2,20 +2,28 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.9.38">
+<style>html:not(.theme-loaded){visibility:hidden}html:not(.theme-loaded) body{visibility:hidden;opacity:0}</style>
+<noscript><style>html:not(.theme-loaded),html:not(.theme-loaded) body{visibility:visible!important;opacity:1!important}</style></noscript>
+<meta name="generator" content="quarto-1.11.10">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
+<meta name="description" content="Adds switch blocks to the Python language.">
 
-<title>switchlang | switchlang</title>
+<title>switchlang</title>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareSourceCode", "name": "switchlang", "description": "Adds switch blocks to the Python language.", "codeRepository": "https://github.com/mikeckennedy/python-switch", "license": "https://opensource.org/licenses/MIT", "url": "https://mkennedy.codes/docs/python-switch", "documentation": "https://mkennedy.codes/docs/python-switch", "programmingLanguage": {"@type": "ComputerLanguage", "name": "Python"}}</script>
+<meta property="og:type" content="website">
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
 */
-code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
-div.columns{display: flex; gap: min(4vw, 1.5em);}
-div.column{flex: auto; overflow-x: auto;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
 div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
 ul.task-list{list-style: none;}
 ul.task-list li input[type="checkbox"] {
@@ -70,14 +78,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <meta name="quarto:offset" content="./">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
 <script src="site_libs/quarto-html/popper.min.js"></script>
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-ad5e7127987c8b4ffd7127f7681b6323.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-80fa9186231ac81bbb96b2930892fdc2.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -107,57 +116,41 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 }</script>
 <script async="" src="https://uma.mkennedy.codes/script.js" data-website-id="fc9b6770-3b44-4073-944e-4a4f0e79f66a"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<script>document.head.appendChild(Object.assign(document.createElement('link'),{rel:'stylesheet',href:(document.querySelector('meta[name="quarto:offset"]')||{content:''}).content+'termshow.css'}));</script>
-<script>document.head.appendChild(Object.assign(document.createElement('link'),{rel:'stylesheet',href:(document.querySelector('meta[name="quarto:offset"]')||{content:''}).content+'gd-lightbox.css'}));</script>
-<script>(function(){var s=document.createElement('script');var m=document.querySelector('meta[name="quarto:offset"]');s.src=(m?m.content:'')+'gd-lightbox.js';s.defer=true;document.head.appendChild(s);})();</script>
-<script>document.head.appendChild(Object.assign(document.createElement('link'),{rel:'stylesheet',href:(document.querySelector('meta[name="quarto:offset"]')||{content:''}).content+'gd-lightbox-compare.css'}));</script>
-<script>(function(){var s=document.createElement('script');var m=document.querySelector('meta[name="quarto:offset"]');s.src=(m?m.content:'')+'gd-lightbox-compare.js';s.defer=true;document.head.appendChild(s);})();</script>
-<script>document.head.appendChild(Object.assign(document.createElement('link'),{rel:'stylesheet',href:(document.querySelector('meta[name="quarto:offset"]')||{content:''}).content+'gd-lightbox-annotate.css'}));</script>
-<script>(function(){var s=document.createElement('script');var m=document.querySelector('meta[name="quarto:offset"]');s.src=(m?m.content:'')+'gd-lightbox-annotate.js';s.defer=true;document.head.appendChild(s);})();</script>
-<script src="theme-init.js"></script>
+<link rel="stylesheet" href="./gd-lightbox.css">
+<script defer="" src="./gd-lightbox.js"></script>
+<link rel="stylesheet" href="./gd-lightbox-compare.css">
+<script defer="" src="./gd-lightbox-compare.js"></script>
+<link rel="stylesheet" href="./gd-lightbox-annotate.css">
+<script defer="" src="./gd-lightbox-annotate.js"></script>
+<meta name="gd-wide-layout" data-default="normal" data-min-viewport="1600">
+<style id="gd-wide-layout-vars">:root{--gd-wide-content-scale:1.5;--gd-wide-sidebar-scale:1.2;}</style>
+<script src="./theme-init.js"></script>
+<style>:root{--gd-nav-prefix-api:"API";--gd-nav-prefix-cli:"CLI";--gd-nav-prefix-mcp:"MCP";}</style>
+<link rel="canonical" href="https://mkennedy.codes/docs/python-switch/">
+<meta property="og:url" content="https://mkennedy.codes/docs/python-switch/">
+<link rel="alternate" type="text/markdown" href="index.md">
 
 
-  <link rel="canonical" href="https://mkennedy.codes/docs/python-switch/">
-  <meta name="description" content="Adds switch blocks to the Python language.">
-  <script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "SoftwareSourceCode",
-  "name": "switchlang",
-  "description": "Adds switch blocks to the Python language.",
-  "codeRepository": "https://github.com/mikeckennedy/python-switch",
-  "license": "https://opensource.org/licenses/MIT",
-  "url": "https://mkennedy.codes/docs/python-switch",
-  "documentation": "https://mkennedy.codes/docs/python-switch",
-  "programmingLanguage": {
-    "@type": "ComputerLanguage",
-    "name": "Python"
-  }
-}
-</script>
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="switchlang | switchlang">
-  <meta property="og:description" content="Adds switch blocks to the Python language.">
-  <meta property="og:url" content="https://mkennedy.codes/docs/python-switch">
-  <meta property="og:site_name" content="switchlang">
-  <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="switchlang | switchlang">
-  <meta name="twitter:description" content="Adds switch blocks to the Python language.">
+<meta property="og:title" content="switchlang">
+<meta property="og:description" content="Adds switch blocks to the Python language.">
+<meta property="og:site_name" content="switchlang">
+<meta name="twitter:title" content="switchlang">
+<meta name="twitter:description" content="Adds switch blocks to the Python language.">
+<meta name="twitter:card" content="summary">
 </head>
 
-<body class="nav-fixed gd-homepage quarto-light">
+<body class="nav-fixed gd-homepage quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
-    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
     <a class="navbar-brand" href="./index.html">
     <span class="navbar-title">switchlang <span class="version-badge" title="Released 2026-06-11">v0.1.3</span></span>
     </a>
   </div>
-            <div id="quarto-search" class=""></div>
-          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
   <span class="navbar-toggler-icon"></span>
 </button>
           <div class="collapse navbar-collapse" id="navbarCollapse">
@@ -177,14 +170,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </ul>
             <ul class="navbar-nav navbar-nav-scroll ms-auto">
   <li class="nav-item">
-    <span class="nav-link">
-<div id="github-widget" data-owner="mikeckennedy" data-repo="python-switch" data-stars="250" data-forks="21"></div>
-    </span>
+    <a class="nav-link" href="https://github.com/mikeckennedy/python-switch"> 
+<span class="menu-text"><span id="repository-widget" data-provider="github" data-label="GitHub" data-url="https://github.com/mikeckennedy/python-switch" data-issues-url="https://github.com/mikeckennedy/python-switch/issues" data-requests-url="https://github.com/mikeckennedy/python-switch/pulls" data-releases-url="https://github.com/mikeckennedy/python-switch/releases" data-fork-url="https://github.com/mikeckennedy/python-switch/fork" data-public-api="https://api.github.com/repos/mikeckennedy/python-switch" data-stars="250" data-forks="21"></span></span></a>
   </li>  
 </ul>
           </div> <!-- /navcollapse -->
             <div class="quarto-navbar-tools">
 </div>
+            <div id="quarto-search" class="" title="Search"></div>
       </div> <!-- /container-fluid -->
     </nav>
 </header>
@@ -195,7 +188,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
     </div>
 <!-- main -->
-<main class="content page-columns page-full" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block"></header>
+<main class="content page-columns page-full" id="quarto-document-content" tabindex="-1"><header id="title-block-header" class="quarto-title-block"></header>
 
 
 
@@ -209,7 +202,7 @@ section.level2:first-of-type > h2:first-child,
 }
 </style>
 
-<div class="no-row-height column-margin column-container"><div class="">
+<div class="no-row-height column-margin column-container"><div class="gd-homepage-sidebar">
 <section id="links" class="level3">
 <h3 class="anchored" data-anchor-id="links">Links</h3>
 <p><a href="https://pypi.org/project/switchlang/">View on PyPI<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -0.05em; margin-left: 0em; margin-top: 0.1em;" viewbox="0 0 24 24"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><br> <a href="https://github.com/mikeckennedy/python-switch">Browse source code<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -0.05em; margin-left: 0em; margin-top: 0.1em;" viewbox="0 0 24 24"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><br> <a href="https://github.com/mikeckennedy/python-switch/issues">Issues<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -0.05em; margin-left: 0em; margin-top: 0.1em;" viewbox="0 0 24 24"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><br> <a href="https://pypi.org/project/switchlang/">Pypi<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -0.05em; margin-left: 0em; margin-top: 0.1em;" viewbox="0 0 24 24"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><br> <a href="https://github.com/sponsors/mikeckennedy">Funding<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -0.05em; margin-left: 0em; margin-top: 0.1em;" viewbox="0 0 24 24"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><br></p>
@@ -244,7 +237,7 @@ section.level2:first-of-type > h2:first-child,
 <h1>switchlang</h1>
 <p><a href="https://pypi.org/project/switchlang/"><img src="https://img.shields.io/pypi/v/switchlang.svg" class="img-fluid"></a> <a href="https://www.python.org/downloads/"><img src="https://img.shields.io/badge/python-3.9+-blue.svg" class="img-fluid"></a> <a href="https://mkennedy.codes/docs/python-switch/"><img src="https://img.shields.io/badge/docs-mkennedy.codes-brightgreen.svg" class="img-fluid"></a> <a href="https://github.com/mikeckennedy/python-switch/blob/master/LICENSE"><img src="https://img.shields.io/pypi/l/switchlang.svg" class="img-fluid"></a> <a href="https://pypi.org/project/switchlang/"><img src="https://img.shields.io/pypi/dm/switchlang.svg" class="img-fluid"></a></p>
 <p><strong>A real switch statement for Python. No new syntax, no compiler patches, no dependencies. Just a <code>with</code> block.</strong></p>
-<p>Python never got a <a href="reference/switch.html#switchlang.switch" class="gdls-link gdls-code">switch</a>. Every few years someone proposes one, the thread runs to a few hundred messages, and we all go back to writing <code>if / elif / elif / elif / else</code>. switchlang takes a different road: it builds the switch out of a tool Python already has, the context manager, and hands you something that reads like the statement you wished for.</p>
+<p>Python never got a <a href="./reference/switch.html#switchlang.switch" class="gdls-link gdls-code">switch</a>. Every few years someone proposes one, the thread runs to a few hundred messages, and we all go back to writing <code>if / elif / elif / elif / else</code>. switchlang takes a different road: it builds the switch out of a tool Python already has, the context manager, and hands you something that reads like the statement you wished for.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> switchlang <span class="im">import</span> switch</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> switch(command) <span class="im">as</span> s:</span>
@@ -272,7 +265,7 @@ section.level2:first-of-type > h2:first-child,
 <span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="cf">else</span>:</span>
 <span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    unknown_command()</span></code></pre></div>
 <p>Then the app grows. Two letters should open the same screen. A range of digits sets a difficulty level. One command should return a value you need afterwards. Somebody adds a shortcut and accidentally reuses a letter that was already taken, and nobody notices for a month because that branch sits below the one that steals its input.</p>
-<p>Every language with a <a href="reference/switch.html#switchlang.switch" class="gdls-link gdls-code">switch</a> solves this with a construct whose <em>shape</em> tells you what it does: here is the value, here are the keys, here is what happens for each. Python asks you to rebuild that shape by hand every time, with <code>if</code> chains or a dict of functions. switchlang gives the shape a name.</p>
+<p>Every language with a <a href="./reference/switch.html#switchlang.switch" class="gdls-link gdls-code">switch</a> solves this with a construct whose <em>shape</em> tells you what it does: here is the value, here are the keys, here is what happens for each. Python asks you to rebuild that shape by hand every time, with <code>if</code> chains or a dict of functions. switchlang gives the shape a name.</p>
 </section>
 <section id="your-first-switch-step-by-step" class="level2">
 <h2 class="anchored" data-anchor-id="your-first-switch-step-by-step">Your first switch, step by step</h2>
@@ -330,7 +323,7 @@ section.level2:first-of-type > h2:first-child,
 <span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    s.case(<span class="bu">range</span>(<span class="dv">1</span>, <span class="dv">6</span>), <span class="kw">lambda</span>: <span class="st">'low'</span>)</span>
 <span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    s.case(<span class="bu">range</span>(<span class="dv">6</span>, <span class="dv">10</span>), <span class="kw">lambda</span>: <span class="st">'high'</span>)</span>
 <span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    s.default(<span class="kw">lambda</span>: <span class="st">'out of range'</span>)</span></code></pre></div>
-<p><a href="reference/switch.html#switchlang.switch.case" class="gdls-link gdls-code">case()</a> returns <code>True</code> if the key (or any item of a list or range key) matched, in case you want to know at registration time.</p>
+<p><a href="./reference/switch.html#switchlang.switch.case" class="gdls-link gdls-code">case()</a> returns <code>True</code> if the key (or any item of a list or range key) matched, in case you want to know at registration time.</p>
 </section>
 <section id="closed-vs.-open-ranges-or-the-fencepost-problem" class="level2">
 <h2 class="anchored" data-anchor-id="closed-vs.-open-ranges-or-the-fencepost-problem">Closed vs.&nbsp;open ranges, or the fencepost problem</h2>
@@ -357,7 +350,7 @@ section.level2:first-of-type > h2:first-child,
 <span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    s.default(<span class="kw">lambda</span>: <span class="st">'other'</span>)</span>
 <span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(s.result)   <span class="co"># 'three'</span></span></code></pre></div>
-<p>When <code>2</code> matches, its function is queued, and because it asked to fall through, the <em>next registered case</em> is queued as well, whether or not <code>3</code> equals the value. That case didn’t ask to fall through, so the chain ends there. Chain as many as you like; <a href="reference/switch.html#switchlang.switch.result" class="gdls-link gdls-code">result</a> is the return value of the last function that ran.</p>
+<p>When <code>2</code> matches, its function is queued, and because it asked to fall through, the <em>next registered case</em> is queued as well, whether or not <code>3</code> equals the value. That case didn’t ask to fall through, so the chain ends there. Chain as many as you like; <a href="./reference/switch.html#switchlang.switch.result" class="gdls-link gdls-code">result</a> is the return value of the last function that ran.</p>
 </section>
 <section id="the-result" class="level2">
 <h2 class="anchored" data-anchor-id="the-result">The result</h2>
@@ -375,8 +368,8 @@ section.level2:first-of-type > h2:first-child,
 <h2 class="anchored" data-anchor-id="the-house-rules">The house rules</h2>
 <p>A few things worth knowing before you build something on this.</p>
 <ul>
-<li><strong>Cases run on block exit, not on registration.</strong> It bears repeating because every other behavior follows from it. <a href="reference/switch.html#switchlang.switch.case" class="gdls-link gdls-code">case()</a> and <a href="reference/switch.html#switchlang.switch.default" class="gdls-link gdls-code">default()</a> only register; <a href="reference/switch.html#switchlang.switch.__exit__" class="gdls-link gdls-code">__exit__</a> does the work.</li>
-<li><strong>Register <a href="reference/switch.html#switchlang.switch.default" class="gdls-link gdls-code">default()</a> last.</strong> It is implemented as an ordinary case keyed on a private sentinel, and ordering is not enforced. A default registered <em>before</em> a case that also matches will run alongside it. Put it at the bottom, where you’d expect it anyway.</li>
+<li><strong>Cases run on block exit, not on registration.</strong> It bears repeating because every other behavior follows from it. <a href="./reference/switch.html#switchlang.switch.case" class="gdls-link gdls-code">case()</a> and <a href="./reference/switch.html#switchlang.switch.default" class="gdls-link gdls-code">default()</a> only register; <a href="./reference/switch.html#switchlang.switch.__exit__" class="gdls-link gdls-code">__exit__</a> does the work.</li>
+<li><strong>Register <a href="./reference/switch.html#switchlang.switch.default" class="gdls-link gdls-code">default()</a> last.</strong> It is implemented as an ordinary case keyed on a private sentinel, and ordering is not enforced. A default registered <em>before</em> a case that also matches will run alongside it. Put it at the bottom, where you’d expect it anyway.</li>
 <li><strong>Keys must be hashable.</strong> They’re stored in a set to catch duplicates.</li>
 <li><strong>No match and no default raises.</strong> switchlang would rather tell you than quietly skip the block.</li>
 <li><strong>An exception inside the block aborts the switch.</strong> If your registration code raises, the exception propagates and <em>no case action runs</em>. The queue is thrown away with the block.</li>
@@ -459,7 +452,7 @@ section.level2:first-of-type > h2:first-child,
 <span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f'Result is </span><span class="sc">{</span>result<span class="sc">}</span><span class="ss">'</span>)</span></code></pre></div>
 <p>Honestly, I think this reads better than the dict. But take another look, because that block has two bugs in it, and they are the kind that ship.</p>
 <ul>
-<li><strong>The <code>else</code> never sets <a href="reference/switch.html#switchlang.switch.result" class="gdls-link gdls-code">result</a>.</strong> The <code>print</code> below will raise <code>NameError</code> (or print a stale value from the previous loop), but only when an unknown command comes in, which is exactly the branch nobody tests.</li>
+<li><strong>The <code>else</code> never sets <a href="./reference/switch.html#switchlang.switch.result" class="gdls-link gdls-code">result</a>.</strong> The <code>print</code> below will raise <code>NameError</code> (or print a stale value from the previous loop), but only when an unknown command comes in, which is exactly the branch nobody tests.</li>
 <li><strong><code>update_availability</code> can never run.</strong> Its letter is <code>'a'</code>, and <code>'a'</code> was already claimed by the <code>create_account</code> branch above it. The second check is dead code, and nothing in Python will tell you.</li>
 </ul>
 <p>Now compare with the switchlang version from the previous section. It is the same logic, but the duplicate key is a <code>ValueError</code> the first time the block runs, the default always contributes a result, the shared keys are lists, and the range is a range. If you ever want fall-through, it is one keyword away instead of a restructuring.</p>
@@ -471,7 +464,7 @@ section.level2:first-of-type > h2:first-child,
 <ul>
 <li><strong>No fall-through.</strong> <code>match</code> arms are exclusive. switchlang’s is opt-in per case.</li>
 <li><strong>Arms are syntax, not data.</strong> You can’t build <code>match</code> cases from a list at runtime. <code>s.case(some_list, action)</code> and <code>s.case(closed_range(1, 5), action)</code> are ordinary method calls, so you can.</li>
-<li><strong>The capture trap.</strong> In a <a href="reference/switch.html#switchlang.switch.case" class="gdls-link gdls-code">case</a> pattern, a bare name like <code>case other:</code> does not compare against a variable named <code>other</code>; it <em>binds</em> a new one and matches everything. It is the most famous <code>match</code> gotcha, and it cannot happen here, because keys are values.</li>
+<li><strong>The capture trap.</strong> In a <a href="./reference/switch.html#switchlang.switch.case" class="gdls-link gdls-code">case</a> pattern, a bare name like <code>case other:</code> does not compare against a variable named <code>other</code>; it <em>binds</em> a new one and matches everything. It is the most famous <code>match</code> gotcha, and it cannot happen here, because keys are values.</li>
 <li><strong>No result capture.</strong> <code>match</code> arms are statement blocks. switchlang dispatches to callables and hands back the chosen one’s return value.</li>
 <li><strong>Python version.</strong> <code>match</code> needs 3.10+. switchlang runs on 3.9+.</li>
 </ul>
@@ -479,7 +472,7 @@ section.level2:first-of-type > h2:first-child,
 </section>
 <section id="how-it-works-under-the-hood" class="level2">
 <h2 class="anchored" data-anchor-id="how-it-works-under-the-hood">How it works under the hood</h2>
-<p>There is no magic, and that’s rather the point. <a href="reference/switch.html#switchlang.switch" class="gdls-link gdls-code">switch</a> is a class with <a href="reference/switch.html#switchlang.switch.__enter__" class="gdls-link gdls-code">__enter__</a> and <a href="reference/switch.html#switchlang.switch.__exit__" class="gdls-link gdls-code">__exit__</a>. <a href="reference/switch.html#switchlang.switch.__enter__" class="gdls-link gdls-code">__enter__</a> hands you the instance. Each <a href="reference/switch.html#switchlang.switch.case" class="gdls-link gdls-code">case()</a> checks the key for duplicates, checks that the action is callable, compares the key to the value with <code>==</code>, and if it matches, appends the function to a small internal list. <a href="reference/switch.html#switchlang.switch.default" class="gdls-link gdls-code">default()</a> is <a href="reference/switch.html#switchlang.switch.case" class="gdls-link gdls-code">case()</a> with a private sentinel as the key. <a href="reference/switch.html#switchlang.switch.__exit__" class="gdls-link gdls-code">__exit__</a> first checks whether your block raised (if so, it re-raises and runs nothing), then calls each queued function in order and stores the last return value for <a href="reference/switch.html#switchlang.switch.result" class="gdls-link gdls-code">result</a>.</p>
+<p>There is no magic, and that’s rather the point. <a href="./reference/switch.html#switchlang.switch" class="gdls-link gdls-code">switch</a> is a class with <a href="./reference/switch.html#switchlang.switch.__enter__" class="gdls-link gdls-code">__enter__</a> and <a href="./reference/switch.html#switchlang.switch.__exit__" class="gdls-link gdls-code">__exit__</a>. <a href="./reference/switch.html#switchlang.switch.__enter__" class="gdls-link gdls-code">__enter__</a> hands you the instance. Each <a href="./reference/switch.html#switchlang.switch.case" class="gdls-link gdls-code">case()</a> checks the key for duplicates, checks that the action is callable, compares the key to the value with <code>==</code>, and if it matches, appends the function to a small internal list. <a href="./reference/switch.html#switchlang.switch.default" class="gdls-link gdls-code">default()</a> is <a href="./reference/switch.html#switchlang.switch.case" class="gdls-link gdls-code">case()</a> with a private sentinel as the key. <a href="./reference/switch.html#switchlang.switch.__exit__" class="gdls-link gdls-code">__exit__</a> first checks whether your block raised (if so, it re-raises and runs nothing), then calls each queued function in order and stores the last return value for <a href="./reference/switch.html#switchlang.switch.result" class="gdls-link gdls-code">result</a>.</p>
 <p>That is the whole mechanism. About 200 lines, readable in one sitting, with a test suite pinning down every behavior described on this page.</p>
 
 
@@ -503,7 +496,8 @@ section.level2:first-of-type > h2:first-child,
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
       // Inspect non-navigation links and adorn them if external
-     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
       for (var i=0; i<links.length; i++) {
         const link = links[i];
         if (!isInternal(link.href)) {
@@ -512,8 +506,69 @@ section.level2:first-of-type > h2:first-child,
           if (link.dataset.originalHref !== undefined) {
             link.href = link.dataset.originalHref;
           }
+          if (!link.classList.contains('no-external-icon')) {
+          }
         }
       }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
     function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
       const config = {
         allowHTML: true,
@@ -527,6 +582,7 @@ section.level2:first-of-type > h2:first-child,
         interactiveBorder: 10,
         theme: 'quarto',
         placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
       };
       if (contentFn) {
         config.content = contentFn;
@@ -689,44 +745,54 @@ section.level2:first-of-type > h2:first-child,
           const lineIds = lines.map((line) => {
             return targetCell + "-" + line;
           })
-          let top = null;
-          let height = null;
-          let parent = null;
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
           if (lineIds.length > 0) {
-              //compute the position of the single el (top and bottom and make a div)
-              const el = window.document.getElementById(lineIds[0]);
-              top = el.offsetTop;
-              height = el.offsetHeight;
-              parent = el.parentElement.parentElement;
-            if (lineIds.length > 1) {
-              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
-              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
-              height = bottom - top;
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
             }
-            if (top !== null && height !== null && parent !== null) {
-              // cook up a div (if necessary) and position it 
-              let div = window.document.getElementById("code-annotation-line-highlight");
-              if (div === null) {
-                div = window.document.createElement("div");
-                div.setAttribute("id", "code-annotation-line-highlight");
-                div.style.position = 'absolute';
-                parent.appendChild(div);
-              }
-              div.style.top = top - 2 + "px";
-              div.style.height = height + 4 + "px";
-              div.style.left = 0;
-              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
-              if (gutterDiv === null) {
-                gutterDiv = window.document.createElement("div");
-                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
-                gutterDiv.style.position = 'absolute';
-                const codeCell = window.document.getElementById(targetCell);
-                const gutter = codeCell.querySelector('.code-annotation-gutter');
-                gutter.appendChild(gutterDiv);
-              }
-              gutterDiv.style.top = top - 2 + "px";
-              gutterDiv.style.height = height + 4 + "px";
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
             }
+            placeBand(gutterDiv, el, lastEl);
             selectedAnnoteEl = annoteEl;
           }
         };
@@ -825,31 +891,43 @@ section.level2:first-of-type > h2:first-child,
     }
   });
   </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
 </div> <!-- /content -->
 <footer class="footer">
   <div class="nav-footer">
-<div class="nav-footer-center">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
 <p>Developed by <a href="https://mkennedy.codes"><strong>Michael&nbsp;Kennedy</strong></a>.<br>Site created with <strong>Great&nbsp;Docs</strong>.</p>
 </div>
-</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
 </footer>
-<script src="github-widget.js"></script>
-<script src="sidebar-wrap.js"></script>
-<script>(function(){var s=document.createElement('script');var m=document.querySelector('meta[name="quarto:offset"]');s.src=(m?m.content:'')+'sidebar-float.js';document.body.appendChild(s);})();</script>
-<script src="sidebar-filter.js"></script>
-<script src="dark-mode-toggle.js"></script>
-<script src="back-to-top.js"></script>
-<script>(function(){var s=document.createElement('script');var m=document.querySelector('meta[name="quarto:offset"]');s.src=(m?m.content:'')+'on-this-page.js';document.body.appendChild(s);})();</script>
-<script src="keyboard-nav.js"></script>
-<script src="copy-code.js"></script>
-<script src="details.js"></script>
-<script src="mermaid-renderer.js"></script>
-<script src="tooltips.js"></script>
-<script>(function(){var s=document.createElement('script');var m=document.querySelector('meta[name="quarto:offset"]');s.src=(m?m.content:'')+'color-swatch.js';document.body.appendChild(s);})();</script>
-<script src="responsive-tables.js"></script>
-<script>(function(){var s=document.createElement('script');var m=document.querySelector('meta[name="quarto:offset"]');s.src=(m?m.content:'')+'video-embed.js';document.body.appendChild(s);})();</script>
-<script>(function(){var s=document.createElement('script');var m=document.querySelector('meta[name="quarto:offset"]');s.src=(m?m.content:'')+'termshow.js';document.body.appendChild(s);})();</script>
-<script src="navbar-widgets.js"></script>
+<script src="./repository-widget.js"></script>
+<script src="./copy-page.js"></script>
+<script src="./sidebar-wrap.js"></script>
+<script src="./sidebar-float.js"></script>
+<script src="./sticky-sidebars.js"></script>
+<script src="./sidebar-filter.js"></script>
+<script src="./dark-mode-toggle.js"></script>
+<script src="./back-to-top.js"></script>
+<script src="./on-this-page.js"></script>
+<script src="./wide-layout.js"></script>
+<script src="./keyboard-nav.js"></script>
+<script src="./copy-code.js"></script>
+<script src="./heading-anchors.js"></script>
+<script src="./details.js"></script>
+<script src="./mermaid-renderer.js"></script>
+<script src="./tooltips.js"></script>
+<script src="./color-swatch.js"></script>
+<script src="./responsive-tables.js"></script>
+<script src="./video-embed.js"></script>
+<script src="./navbar-widgets.js"></script>
 
 
 

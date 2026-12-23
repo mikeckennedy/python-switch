@@ -48,7 +48,11 @@ Funding = "https://github.com/sponsors/mikeckennedy"
 [project.optional-dependencies]
 dev = [
     "pytest",
-    "great-docs>=0.17.0; python_version >= '3.11'",
+    # Great Docs isn't here: scripts/build_docs.py runs its latest release with uvx. Quarto runs the
+    # User Guide's cells on venv/bin/python when there is one, and needs these there.
+    "ipykernel; python_version >= '3.11'",
+    "nbclient; python_version >= '3.11'",
+    "pyyaml; python_version >= '3.11'",
 ]
 
 [tool.hatch.build.targets.wheel]

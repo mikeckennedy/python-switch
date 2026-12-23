@@ -108,8 +108,11 @@ docs/build-timings.json
 uv.lock
 
 # Great Docs "Changelog" section, staged from CHANGELOG.md by scripts/build_docs.py
-/changelog/
+/docs-source/changelog/
 .DS_Store
 
 # Quarto freeze cache (disabled in great-docs.yml, but never commit one)
 /_freeze/
+/docs-source/_quarto/
+/docs-source/_site/
+/docs-source/.cache/

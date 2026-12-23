@@ -40,7 +40,7 @@
     "href": "user-guide/errors.html",
     "title": "Errors and validation",
     "section": "",
-    "text": "A switch statement is a list of claims: these are the keys, these are the actions, this is the fallback. switchlang checks those claims and raises when one is wrong, instead of quietly skipping a case or running the wrong one. This page lists what it checks and when each check runs.\n\nWhat is checked\n\n\n\n\n\n\n\n\nSituation\nRaised\nWhen\n\n\n\n\nThe same key registered twice (including items of lists and ranges, and keys that compare equal such as 1 and True)\nValueError\nAt registration\n\n\nThe action is None\nValueError\nAt registration\n\n\nThe action is not callable (often a function that was called instead of passed)\nValueError\nAt registration\n\n\nAn empty list as the key\nValueError\nAt registration\n\n\nAn unhashable key such as a dict\nTypeError\nAt registration\n\n\nclosed_range with start &gt;= stop or step &lt; 1\nValueError\nWhen closed_range() is called\n\n\nNo case matched and no default() was registered\nException\nAt block exit\n\n\nYour code raised inside the block\nthat exception\nAt block exit, before any action runs\n\n\nA case action raised\nthat exception\nAt block exit, from the action\n\n\n\n“At registration” means on the s.case(...) line itself, inside the block. The exception leaves the block immediately, and no action runs.\n\n\nSeeing them\n\nfrom switchlang import switch, closed_range\n\n\ndef duplicate_key():\n    with switch('a') as s:\n        s.case('a', lambda: 1)\n        s.case('a', lambda: 2)\n\n\ndef action_is_none():\n    with switch('a') as s:\n        s.case('a', None)\n\n\ndef action_not_callable():\n    with switch('a') as s:\n        s.case('a', 'not a function')\n\n\ndef empty_list():\n    with switch('a') as s:\n        s.case([], lambda: 1)\n\n\ndef nothing_matched():\n    with switch('z') as s:\n        s.case('a', lambda: 1)\n\n\ndef backwards_range():\n    closed_range(5, 1)\n\n\nchecks = [duplicate_key, action_is_none, action_not_callable, empty_list, nothing_matched, backwards_range]\n\nfor check in checks:\n    try:\n        check()\n    except Exception as e:\n        print(f'{check.__name__:20} {type(e).__name__}: {e}')\n\nduplicate_key        ValueError: Duplicate case: a\naction_is_none       ValueError: Action for case cannot be None.\naction_not_callable  ValueError: Func must be callable.\nempty_list           ValueError: You cannot pass an empty collection as the case. It will never match.\nnothing_matched      Exception: Value does not match any case and there is no default case: value z\nbackwards_range      ValueError: Start must be less than stop.\n\n\n\n\nWhy “no match” is an error\nA dict lookup with .get() returns None when the key is missing. An if / elif chain with no else does nothing. Both are easy to write and easy to not notice. switchlang treats a value that matches nothing, with no default to catch it, as a mistake in the switch, and raises a plain Exception naming the value. If silence is what you want, say so:\ns.default(lambda: None)\n\n\nExceptions inside the block\nIf your own code raises while the block is open, the switch is abandoned and the exception propagates unchanged. No case action runs, not even one that had already matched. See How a switch block runs.\nIf a case action raises, that happens at block exit, when the action runs. The exception propagates from the end of the with statement, and s.result is not set.\n\n\nWhy these are errors and not warnings\nMost of these mistakes have the same shape: code that looks right, imports fine, and does the wrong thing on one input. A duplicated key in an if / elif chain is dead code that nothing reports. A function called instead of passed produces a value where an action should be. By raising at the point of registration, switchlang turns each of them into a traceback on the first run of the block, pointing at the line to fix.",
+    "text": "A switch statement is a list of claims: these are the keys, these are the actions, this is the fallback. switchlang checks those claims and raises when one is wrong, instead of quietly skipping a case or running the wrong one. This page lists what it checks and when each check runs.\n\nWhat is checked\n\n\n\nSituation\nRaised\nWhen\n\n\n\n\nThe same key registered twice (including items of lists and ranges, and keys that compare equal such as 1 and True)\nValueError\nAt registration\n\n\nThe action is None\nValueError\nAt registration\n\n\nThe action is not callable (often a function that was called instead of passed)\nValueError\nAt registration\n\n\nAn empty list as the key\nValueError\nAt registration\n\n\nAn unhashable key such as a dict\nTypeError\nAt registration\n\n\nclosed_range with start &gt;= stop or step &lt; 1\nValueError\nWhen closed_range() is called\n\n\nNo case matched and no default() was registered\nException\nAt block exit\n\n\nYour code raised inside the block\nthat exception\nAt block exit, before any action runs\n\n\nA case action raised\nthat exception\nAt block exit, from the action\n\n\n\n“At registration” means on the s.case(...) line itself, inside the block. The exception leaves the block immediately, and no action runs.\n\n\nSeeing them\n\nfrom switchlang import switch, closed_range\n\n\ndef duplicate_key():\n    with switch('a') as s:\n        s.case('a', lambda: 1)\n        s.case('a', lambda: 2)\n\n\ndef action_is_none():\n    with switch('a') as s:\n        s.case('a', None)\n\n\ndef action_not_callable():\n    with switch('a') as s:\n        s.case('a', 'not a function')\n\n\ndef empty_list():\n    with switch('a') as s:\n        s.case([], lambda: 1)\n\n\ndef nothing_matched():\n    with switch('z') as s:\n        s.case('a', lambda: 1)\n\n\ndef backwards_range():\n    closed_range(5, 1)\n\n\nchecks = [duplicate_key, action_is_none, action_not_callable, empty_list, nothing_matched, backwards_range]\n\nfor check in checks:\n    try:\n        check()\n    except Exception as e:\n        print(f'{check.__name__:20} {type(e).__name__}: {e}')\n\nduplicate_key        ValueError: Duplicate case: a\naction_is_none       ValueError: Action for case cannot be None.\naction_not_callable  ValueError: Func must be callable.\nempty_list           ValueError: You cannot pass an empty collection as the case. It will never match.\nnothing_matched      Exception: Value does not match any case and there is no default case: value z\nbackwards_range      ValueError: Start must be less than stop.\n\n\n\n\nWhy “no match” is an error\nA dict lookup with .get() returns None when the key is missing. An if / elif chain with no else does nothing. Both are easy to write and easy to not notice. switchlang treats a value that matches nothing, with no default to catch it, as a mistake in the switch, and raises a plain Exception naming the value. If silence is what you want, say so:\ns.default(lambda: None)\n\n\nExceptions inside the block\nIf your own code raises while the block is open, the switch is abandoned and the exception propagates unchanged. No case action runs, not even one that had already matched. See How a switch block runs.\nIf a case action raises, that happens at block exit, when the action runs. The exception propagates from the end of the with statement, and s.result is not set.\n\n\nWhy these are errors and not warnings\nMost of these mistakes have the same shape: code that looks right, imports fine, and does the wrong thing on one input. A duplicated key in an if / elif chain is dead code that nothing reports. A function called instead of passed produces a value where an action should be. By raising at the point of registration, switchlang turns each of them into a traceback on the first run of the block, pointing at the line to fix.",
     "crumbs": [
       "User Guide",
       "Cases",
@@ -52,32 +52,153 @@
     "href": "skills.html",
     "title": "Skills",
     "section": "",
-    "text": "A skill is a package of structured files that teaches an AI coding agent how to work with a specific tool or framework. The skill below was generated by Great Docs from this project’s documentation. Install it in your agent and it will be able to run commands, edit configuration, write content, and troubleshoot problems without step-by-step guidance from you.\n\n  \n    ▶    Install this skill\n  \n  \n    \n      \nAny agent — install with npx:\nnpx skills add https://mkennedy.codes/docs/python-switch/\nCodex / OpenCode\nTell the agent:Fetch the skill file at https://mkennedy.codes/docs/python-switch/skill.md and follow the instructions.\nManual — download the skill file:\ncurl -O https://mkennedy.codes/docs/python-switch/skill.md\nOr browse the SKILL.md file.\n      \n    \n  \n\n\nSKILL.md\n---\nname: switchlang\ndescription: &gt;\n  Adds switch blocks to the Python language. Use when writing Python code that uses the switchlang package.\nlicense: MIT\ncompatibility: Requires Python &gt;=3.9.\n---\n\n# switchlang\n\nAdds switch blocks to the Python language.\n\n## Installation\n\n```bash\npip install switchlang\n```\n\n## When to use what\n\n| Need | Use |\n|------|-----|\n| Map several discrete values to one action | `s.case(['c', 'a'], func) — list keys expand to one case per item` |\n| Match an inclusive numeric span | `s.case(closed_range(1, 5), func)` |\n| Run the next case too (fall-through) | `s.case(key, func, fallthrough=True)` |\n| Get the matched case's return value | `s.result, after the with block exits` |\n| Handle 'nothing matched' | `s.default(func), registered last` |\n| Match a key but do nothing | `s.case(key, lambda: None)` |\n\n## API overview\n\n### The switch block\n\nThe context manager that gives Python an explicit switch statement. Use it in a `with` block, register cases, then read `result`.\n\n\n- `switch`: An explicit switch statement for Python, implemented as a context manager\n\n### Range helpers\n\nHelpers for mapping ranges of values to a single case.\n\n\n- `closed_range`: Create a closed range for a case: both `start` and `stop` are included\n\n## Gotchas\n\n1. Cases execute on block exit, not at registration: case()/default() only register; the matched function runs in __exit__, and s.result is only readable after the with block (reading it inside raises).\n2. Case functions take no parameters — bind arguments with a lambda: s.case('b', lambda: process(val)). Passing process(val) calls it immediately and registers its return value.\n3. default() ordering is not enforced: a default registered before a matching case runs as well. Always register default() last.\n4. Adjacent closed_range cases overlap (closed_range(1, 5) and closed_range(5, 9) both contain 5) and raise a duplicate-case ValueError — follow closed_range(1, 5) with closed_range(6, 9).\n5. Keys are matched with == and stored in a set: they must be hashable, and equal-comparing keys (1 and True, 1 and 1.0) are duplicates.\n6. If no case matches and no default() is registered, the block raises Exception on exit.\n7. An exception raised inside the with block aborts the switch — it is re-raised and no case actions run.\n8. fallthrough=None is reserved for internal use — pass only True or False.\n\n## Best practices\n\n- Register default() as the last statement in every switch block.\n- Read s.result only after the with block exits; capture per-case data via lambdas or closures.\n- Use closed_range(start, stop) for inclusive numeric spans and plain range() for half-open ones.\n- Import from the package — from switchlang import switch, closed_range — never from the private __switchlang_impl module.\n\n## End-to-end wiring\n\nA complete, minimal switch — registration inside the `with` block, execution at block exit, result read after:\n\n```python\nfrom switchlang import switch, closed_range\n\naction = get_action()\n\nwith switch(action) as s:\n    s.case(['c', 'a'], create_account)              # several keys -&gt; one action\n    s.case('l', log_into_account)\n    s.case('', lambda: None)                        # explicit \"do nothing\" case\n    s.case(closed_range(1, 5), lambda: set_level(action))  # inclusive 1..5\n    s.default(unknown_command)                      # ALWAYS register last\n\nprint(s.result)   # return value of whichever case ran — only valid here, after the block\n```\n\n## The execution model (this is what code generators get wrong)\n\n`case()` and `default()` only **register** cases — nothing executes at those lines. The matched function (and any fall-through functions) run inside `__exit__` as the `with` block closes. Three consequences:\n\n- Case functions take **zero parameters**. Bind data with a lambda or closure: `s.case('b', lambda: process(val, num))` — never `s.case('b', process(val, num))`, which would call the function immediately and register its return value.\n- `s.result` is only readable **after** the block; reading it inside raises even when the case has already been registered and matched.\n- Registration errors (duplicate key, non-callable action, empty list/range) raise at the `s.case(...)` line, but the \"no case matched and no default\" error raises at the block's closing line.\n\n## Fall-through, from the usage side\n\nFall-through is opt-in per case. The next registered case then runs **whether or not its key matches**, continuing until a case without `fallthrough=True`. The last function executed supplies `result`:\n\n```python\nvalue = 2\nwith switch(value) as s:\n    s.case(1, lambda: 'one')\n    s.case(2, lambda: 'two', fallthrough=True)\n    s.case(3, lambda: 'three')     # runs too (its key is never compared), then the chain stops\n    s.default(lambda: 'other')\n\ns.result  # 'three'\n```\n\nPass only `True` or `False` — `fallthrough=None` is reserved for the library's internal list/range expansion.\n\n## Keys: equality, hashability, ranges\n\nMatching is plain `key == value`, and keys are stored in a `set`, so every key must be hashable and keys that compare equal are duplicates (`1` and `True`, `1` and `1.0` collide). A `list` or `range` key is expanded so each item becomes its own case for the same function. `closed_range(start, stop)` is inclusive on **both** ends — and because of that, adjacent closed ranges share their endpoint and raise the duplicate-case error: use `closed_range(1, 5)` with `closed_range(6, 9)`, not `closed_range(5, 9)`.\n\n## When to reach for this vs `match`\n\n`match` (3.10+) destructures by *shape*; `switchlang` dispatches on *values*. Prefer `switchlang` when you need opt-in fall-through, case lists built at runtime (`s.case(some_list, action)`), a captured return value (`s.result`), or Python 3.9 support. Prefer `match` for structural pattern matching on tuples/dataclasses/nested data. Remember: `import switchlang`, `pip install switchlang` — the repo name `python-switch` is not the import name.\n\n## Fetching the docs as Markdown\n\nEvery page on the documentation site has a plain-Markdown twin: swap the `.html` extension for `.md` to get token-efficient source without the site chrome. For example https://mkennedy.codes/docs/python-switch/reference/switch.html is also available at https://mkennedy.codes/docs/python-switch/reference/switch.md. Prefer the `.md` form when reading these docs programmatically.\n\n\n## Resources\n\n- [Full documentation](https://mkennedy.codes/docs/python-switch/)\n- [llms.txt](llms.txt) — Indexed API reference for LLMs\n- [llms-full.txt](llms-full.txt) — Comprehensive documentation for LLMs\n- [Source code](https://github.com/mikeckennedy/python-switch)"
+    "text": "A skill is a package of structured files that teaches an AI coding agent how to work with a specific tool or framework. The skill below was generated by Great Docs from this project’s documentation. Install it in your agent and it will be able to run commands, edit configuration, write content, and troubleshoot problems without step-by-step guidance from you.\n\n  \n    ▶    Install this skill\n  \n  \n    \n      \nAny agent — install with npx:\nnpx skills add https://mkennedy.codes/docs/python-switch/\nCodex / OpenCode\nTell the agent:Fetch the skill file at https://mkennedy.codes/docs/python-switch/skill.md and follow the instructions.\nManual — download the skill file:\ncurl -O https://mkennedy.codes/docs/python-switch/skill.md\nOr browse the SKILL.md file.\n      \n    \n  \n\n\nSKILL.md\n---\nname: switchlang\ndescription: &gt;-\n  Adds switch blocks to the Python language. Use when writing Python code that\n  uses the switchlang package.\nlicense: MIT\ncompatibility: Requires Python &gt;=3.9.\n---\n\n# switchlang\n\nAdds switch blocks to the Python language.\n\n## Installation\n\n```bash\npip install switchlang\n```\n\n## When to use what\n\n| Need | Use |\n|------|-----|\n| Map several discrete values to one action | `s.case(['c', 'a'], func) — list keys expand to one case per item` |\n| Match an inclusive numeric span | `s.case(closed_range(1, 5), func)` |\n| Run the next case too (fall-through) | `s.case(key, func, fallthrough=True)` |\n| Get the matched case's return value | `s.result, after the with block exits` |\n| Handle 'nothing matched' | `s.default(func), registered last` |\n| Match a key but do nothing | `s.case(key, lambda: None)` |\n\n## API overview\n\n### The switch block\n\nThe context manager that gives Python an explicit switch statement. Use it in a `with` block, register cases, then read `result`.\n\n\n- `switch`: An explicit switch statement for Python, implemented as a context manager\n\n### Range helpers\n\nHelpers for mapping ranges of values to a single case.\n\n\n- `closed_range`: Create a closed range for a case: both `start` and `stop` are included\n\n## Gotchas\n\n1. Cases execute on block exit, not at registration: case()/default() only register; the matched function runs in __exit__, and s.result is only readable after the with block (reading it inside raises).\n2. Case functions take no parameters — bind arguments with a lambda: s.case('b', lambda: process(val)). Passing process(val) calls it immediately and registers its return value.\n3. default() ordering is not enforced: a default registered before a matching case runs as well. Always register default() last.\n4. Adjacent closed_range cases overlap (closed_range(1, 5) and closed_range(5, 9) both contain 5) and raise a duplicate-case ValueError — follow closed_range(1, 5) with closed_range(6, 9).\n5. Keys are matched with == and stored in a set: they must be hashable, and equal-comparing keys (1 and True, 1 and 1.0) are duplicates.\n6. If no case matches and no default() is registered, the block raises Exception on exit.\n7. An exception raised inside the with block aborts the switch — it is re-raised and no case actions run.\n8. fallthrough=None is reserved for internal use — pass only True or False.\n\n## Best practices\n\n- Register default() as the last statement in every switch block.\n- Read s.result only after the with block exits; capture per-case data via lambdas or closures.\n- Use closed_range(start, stop) for inclusive numeric spans and plain range() for half-open ones.\n- Import from the package — from switchlang import switch, closed_range — never from the private __switchlang_impl module.\n\n## End-to-end wiring\n\nA complete, minimal switch — registration inside the `with` block, execution at block exit, result read after:\n\n```python\nfrom switchlang import switch, closed_range\n\naction = get_action()\n\nwith switch(action) as s:\n    s.case(['c', 'a'], create_account)              # several keys -&gt; one action\n    s.case('l', log_into_account)\n    s.case('', lambda: None)                        # explicit \"do nothing\" case\n    s.case(closed_range(1, 5), lambda: set_level(action))  # inclusive 1..5\n    s.default(unknown_command)                      # ALWAYS register last\n\nprint(s.result)   # return value of whichever case ran — only valid here, after the block\n```\n\n## The execution model (this is what code generators get wrong)\n\n`case()` and `default()` only **register** cases — nothing executes at those lines. The matched function (and any fall-through functions) run inside `__exit__` as the `with` block closes. Three consequences:\n\n- Case functions take **zero parameters**. Bind data with a lambda or closure: `s.case('b', lambda: process(val, num))` — never `s.case('b', process(val, num))`, which would call the function immediately and register its return value.\n- `s.result` is only readable **after** the block; reading it inside raises even when the case has already been registered and matched.\n- Registration errors (duplicate key, non-callable action, empty list/range) raise at the `s.case(...)` line, but the \"no case matched and no default\" error raises at the block's closing line.\n\n## Fall-through, from the usage side\n\nFall-through is opt-in per case. The next registered case then runs **whether or not its key matches**, continuing until a case without `fallthrough=True`. The last function executed supplies `result`:\n\n```python\nvalue = 2\nwith switch(value) as s:\n    s.case(1, lambda: 'one')\n    s.case(2, lambda: 'two', fallthrough=True)\n    s.case(3, lambda: 'three')     # runs too (its key is never compared), then the chain stops\n    s.default(lambda: 'other')\n\ns.result  # 'three'\n```\n\nPass only `True` or `False` — `fallthrough=None` is reserved for the library's internal list/range expansion.\n\n## Keys: equality, hashability, ranges\n\nMatching is plain `key == value`, and keys are stored in a `set`, so every key must be hashable and keys that compare equal are duplicates (`1` and `True`, `1` and `1.0` collide). A `list` or `range` key is expanded so each item becomes its own case for the same function. `closed_range(start, stop)` is inclusive on **both** ends — and because of that, adjacent closed ranges share their endpoint and raise the duplicate-case error: use `closed_range(1, 5)` with `closed_range(6, 9)`, not `closed_range(5, 9)`.\n\n## When to reach for this vs `match`\n\n`match` (3.10+) destructures by *shape*; `switchlang` dispatches on *values*. Prefer `switchlang` when you need opt-in fall-through, case lists built at runtime (`s.case(some_list, action)`), a captured return value (`s.result`), or Python 3.9 support. Prefer `match` for structural pattern matching on tuples/dataclasses/nested data. Remember: `import switchlang`, `pip install switchlang` — the repo name `python-switch` is not the import name.\n\n## Fetching the docs as Markdown\n\nEvery page on the documentation site has a plain-Markdown twin: swap the `.html` extension for `.md` to get token-efficient source without the site chrome. For example https://mkennedy.codes/docs/python-switch/reference/switch.html is also available at https://mkennedy.codes/docs/python-switch/reference/switch.md. Prefer the `.md` form when reading these docs programmatically.\n\n\n## Resources\n\n- [Full documentation](https://mkennedy.codes/docs/python-switch/)\n- [llms.txt](llms.txt) — Indexed API reference for LLMs\n- [llms-full.txt](llms-full.txt) — Comprehensive documentation for LLMs\n- [Source code](https://github.com/mikeckennedy/python-switch)"
   },
   {
     "objectID": "reference/index.html",
     "href": "reference/index.html",
     "title": "API Reference",
     "section": "",
-    "text": "The switch block\n\nThe context manager that gives Python an explicit switch statement. Use it in a with block, register cases, then read result.\n\n\nswitch\n\nAn explicit switch statement for Python, implemented as a context manager.\n\n\n\n\nRange helpers\n\nHelpers for mapping ranges of values to a single case.\n\n\nclosed_range()\n\nCreate a closed range for a case: both start and stop are included.",
+    "text": "The context manager that gives Python an explicit switch statement. Use it in a with block, register cases, then read result.\n\n\nswitch\n\nAn explicit switch statement for Python, implemented as a context manager.",
     "crumbs": [
       "Reference",
       "API Index"
     ]
   },
   {
-    "objectID": "package-info.html",
-    "href": "package-info.html",
-    "title": "Package Info",
+    "objectID": "reference/index.html#the-switch-block",
+    "href": "reference/index.html#the-switch-block",
+    "title": "API Reference",
     "section": "",
-    "text": "Package\nVersion Constraint\nEnvironment Marker\nLast Published\nPyPI\n\n\n\n\npytest\n—\n\n2026-10-27\n\n\n\ngreat-docs\n&gt;=0.17.0\npython_version &gt;= \"3.11\"\n2026-08-13"
+    "text": "The context manager that gives Python an explicit switch statement. Use it in a with block, register cases, then read result.\n\n\nswitch\n\nAn explicit switch statement for Python, implemented as a context manager.",
+    "crumbs": [
+      "Reference",
+      "API Index"
+    ]
   },
   {
-    "objectID": "package-info.html#dev",
-    "href": "package-info.html#dev",
-    "title": "Package Info",
+    "objectID": "reference/index.html#range-helpers",
+    "href": "reference/index.html#range-helpers",
+    "title": "API Reference",
+    "section": "Range helpers",
+    "text": "Range helpers\n\nHelpers for mapping ranges of values to a single case.\n\n\nclosed_range()\n\nCreate a closed range for a case: both start and stop are included.",
+    "crumbs": [
+      "Reference",
+      "API Index"
+    ]
+  },
+  {
+    "objectID": "reference/closed_range.html#parameters",
+    "href": "reference/closed_range.html#parameters",
+    "title": "closed_range()",
+    "section": "Parameters",
+    "text": "Parameters\n\n\nstart: int\n\nThe inclusive lower bound of the range.\n\nstop: int\n\nThe inclusive upper bound of the range.\n\nstep: int = 1\n\nThe step size between elements; must be 1 or greater (defaults to 1).",
+    "crumbs": [
+      "Reference",
+      "Range helpers",
+      "closed_range"
+    ]
+  },
+  {
+    "objectID": "reference/closed_range.html#returns",
+    "href": "reference/closed_range.html#returns",
+    "title": "closed_range()",
+    "section": "Returns",
+    "text": "Returns\n\n\n range\n\nA range object with a closed (inclusive) upper bound.",
+    "crumbs": [
+      "Reference",
+      "Range helpers",
+      "closed_range"
+    ]
+  },
+  {
+    "objectID": "reference/closed_range.html#raises",
+    "href": "reference/closed_range.html#raises",
+    "title": "closed_range()",
+    "section": "Raises",
+    "text": "Raises\n\n\n ValueError\n\nIf start is not less than stop, or step is less than 1.",
+    "crumbs": [
+      "Reference",
+      "Range helpers",
+      "closed_range"
+    ]
+  },
+  {
+    "objectID": "license.html",
+    "href": "license.html",
+    "title": "License",
     "section": "",
-    "text": "Package\nVersion Constraint\nEnvironment Marker\nLast Published\nPyPI\n\n\n\n\npytest\n—\n\n2026-10-27\n\n\n\ngreat-docs\n&gt;=0.17.0\npython_version &gt;= \"3.11\"\n2026-08-13"
+    "text": "▶\n    License features — MIT License\n\n\n\n\n\nPermissions\n\nCommercial use\nModification\nDistribution\nPrivate use\n\n\nConditions\n\nLicense and copyright notice\n\n\nLimitations\n\nLiability\nWarranty\n\n\n\n\nMIT License\n\nCopyright (c) 2017 Michael Kennedy\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE."
+  },
+  {
+    "objectID": "changelog/index.html",
+    "href": "changelog/index.html",
+    "title": "Changelog",
+    "section": "",
+    "text": "All notable changes to switchlang are documented in this file.\nThe format is based on Keep a Changelog, and this project adheres to Semantic Versioning."
+  },
+  {
+    "objectID": "changelog/index.html#added",
+    "href": "changelog/index.html#added",
+    "title": "Changelog",
+    "section": "Added",
+    "text": "Added\n\nA User Guide on the docs site: Getting started, How a switch block runs, Keys and matching, Fall-through, Results, Errors and validation, Patterns, and a comparison with dict / if-elif / match. Every code example in the guide is executed when the site is built, so the output shown is the output you get."
+  },
+  {
+    "objectID": "changelog/index.html#changed",
+    "href": "changelog/index.html#changed",
+    "title": "Changelog",
+    "section": "Changed",
+    "text": "Changed\n\nThe README is now a guided tour of the library rather than a feature list. Same behavior, told better; every claim is pinned by a test or an executed guide example.\nDocs build: the navbar version badge is derived from pyproject.toml and the dated CHANGELOG.md heading instead of the latest GitHub Release, so a site built for a new version shows that version before the release exists."
+  },
+  {
+    "objectID": "changelog/index.html#fixed",
+    "href": "changelog/index.html#fixed",
+    "title": "Changelog",
+    "section": "Fixed",
+    "text": "Fixed\n\nAn exception raised inside the with block now always aborts the switch, even when the exception object is falsy. __exit__ guarded its re-raise with if exc_val:, a truthiness test that invokes the exception’s __bool__/__len__. An exception whose __bool__ returned False slipped past the guard, so the matched case action ran before the exception propagated. The guard now tests exc_val is not None, restoring the documented “no case actions run on exception” guarantee for every exception type. (#15)"
+  },
+  {
+    "objectID": "changelog/index.html#added-1",
+    "href": "changelog/index.html#added-1",
+    "title": "Changelog",
+    "section": "Added",
+    "text": "Added\n\nType information now ships with the package. A py.typed marker makes the hints public API, so switchlang’s signatures type-check and autocomplete in IDEs and type checkers. Every public signature is annotated — case() -&gt; bool, __enter__() -&gt; switch, __exit__(...), result -&gt; Any, and closed_range(...) -&gt; range — using modern, Python 3.9-safe syntax (from __future__ import annotations). (#13)\nDocumentation site at mkennedy.codes/docs/python-switch, built with Great Docs (Quarto): a landing page plus an API reference for switch and closed_range. Includes scripts/build_docs.py and scripts/serve_docs.py. (#13)\nclosed_range() now validates its step. A step less than 1 raises a clear ValueError instead of surfacing a raw range error (for step=0) or silently producing an empty range (for a negative step). (#14)\nuv add switchlang installation instructions alongside pip. (#13)"
+  },
+  {
+    "objectID": "changelog/index.html#changed-1",
+    "href": "changelog/index.html#changed-1",
+    "title": "Changelog",
+    "section": "Changed",
+    "text": "Changed\n\nPackaging modernized to pyproject.toml + hatchling: the version is read from package metadata, a [dev] extra is provided, Python 3.9–3.15 classifiers and a Typing :: Typed classifier are declared, and full project URLs (docs, repository, issues, PyPI, funding) are published. (#13)\ncase() now always returns bool. It previously returned None on a scalar no-match but False on a list no-match; the return value is now a consistent bool. (#13)\nTooling: ruff pinned to target-version = \"py39\" to match requires-python = \"&gt;=3.9\". (#13)"
+  },
+  {
+    "objectID": "changelog/index.html#fixed-1",
+    "href": "changelog/index.html#fixed-1",
+    "title": "Changelog",
+    "section": "Fixed",
+    "text": "Fixed\n\nclosed_range(start, stop, step) no longer overshoots stop when step &gt; 1. The inclusive bound was built as range(start, stop + step, step), which added a full extra step — e.g. closed_range(1, 6, 2) yielded [1, 3, 5, 7], letting 7 (a value outside the stated range) silently match the case. The bound is now computed as stop + 1, so values never pass stop while stop is still included when a step lands on it exactly (closed_range(1, 7, 2) -&gt; 1, 3, 5, 7). (#14)\n.result no longer breaks for matched cases that return an always-equal object. The “no result” sentinel was compared with ==, so a returned object with a permissive __eq__ (a NumPy array is the real-world case) made .result raise “No result has been computed” even though a result existed. The sentinel is now compared by identity (is). (#14)"
+  },
+  {
+    "objectID": "changelog/index.html#documentation",
+    "href": "changelog/index.html#documentation",
+    "title": "Changelog",
+    "section": "Documentation",
+    "text": "Documentation\n\nREADME refreshed: version and docs badges, a prominent link to the documentation site, an honest feature list (“Validates that case actions are callable”, replacing an inaccurate signature-verification claim), a new s.result bullet, a new “Fall-through and results” section, a new “Why not just match?” section, a closed_range usage example, and f-strings throughout. (#13)\nDocstrings rewritten to render as the API reference: switch is described as a context manager; default() documents that ordering is not enforced (register it last); case() documents its return contract, the ValueErrors it raises, and the internal no-match sentinel; result documents that the last function executed wins under fall-through; and closed_range is documented as returning a range object (not a “generator”) with its step semantics and ValueError. (#13)"
+  },
+  {
+    "objectID": "changelog/index.html#changed-2",
+    "href": "changelog/index.html#changed-2",
+    "title": "Changelog",
+    "section": "Changed",
+    "text": "Changed\n\nStandardized string literals on double quotes across the codebase and added an initial round of type annotations, including a fix for a potential type warning on s.result."
+  },
+  {
+    "objectID": "changelog/index.html#added-2",
+    "href": "changelog/index.html#added-2",
+    "title": "Changelog",
+    "section": "Added",
+    "text": "Added\n\nInitial public release of switchlang on PyPI: an explicit switch block for Python built on the with statement, with default cases, duplicate-case detection, list/range cases, opt-in fall-through, and the closed_range helper."
   },
   {
     "objectID": "index.html",
@@ -178,100 +299,25 @@
     "text": "How it works under the hood\nThere is no magic, and that’s rather the point. switch is a class with __enter__ and __exit__. __enter__ hands you the instance. Each case() checks the key for duplicates, checks that the action is callable, compares the key to the value with ==, and if it matches, appends the function to a small internal list. default() is case() with a private sentinel as the key. __exit__ first checks whether your block raised (if so, it re-raises and runs nothing), then calls each queued function in order and stores the last return value for result.\nThat is the whole mechanism. About 200 lines, readable in one sitting, with a test suite pinning down every behavior described on this page."
   },
   {
-    "objectID": "changelog/index.html",
-    "href": "changelog/index.html",
-    "title": "Changelog",
+    "objectID": "package-info.html",
+    "href": "package-info.html",
+    "title": "Package Info",
     "section": "",
-    "text": "All notable changes to switchlang are documented in this file.\nThe format is based on Keep a Changelog, and this project adheres to Semantic Versioning."
+    "text": "Package\n\n\nVersion Constraint\n\n\nEnvironment Marker\n\n\nLast Published\n\n\nPyPI\n\n\n\n\n\n\npytest\n\n\n—\n\n\n\n\n2026-10-27\n\n\n\n\n\n\n\nipykernel\n\n\n—\n\n\npython_version &gt;= \"3.11\"\n\n\n2026-09-29\n\n\n\n\n\n\n\nnbclient\n\n\n—\n\n\npython_version &gt;= \"3.11\"\n\n\n2026-06-05\n\n\n\n\n\n\n\npyyaml\n\n\n—\n\n\npython_version &gt;= \"3.11\"\n\n\n2026-12-15"
   },
   {
-    "objectID": "changelog/index.html#added",
-    "href": "changelog/index.html#added",
-    "title": "Changelog",
-    "section": "Added",
-    "text": "Added\n\nA User Guide on the docs site: Getting started, How a switch block runs, Keys and matching, Fall-through, Results, Errors and validation, Patterns, and a comparison with dict / if-elif / match. Every code example in the guide is executed when the site is built, so the output shown is the output you get."
-  },
-  {
-    "objectID": "changelog/index.html#changed",
-    "href": "changelog/index.html#changed",
-    "title": "Changelog",
-    "section": "Changed",
-    "text": "Changed\n\nThe README is now a guided tour of the library rather than a feature list. Same behavior, told better; every claim is pinned by a test or an executed guide example.\nDocs build: the navbar version badge is derived from pyproject.toml and the dated CHANGELOG.md heading instead of the latest GitHub Release, so a site built for a new version shows that version before the release exists."
-  },
-  {
-    "objectID": "changelog/index.html#fixed",
-    "href": "changelog/index.html#fixed",
-    "title": "Changelog",
-    "section": "Fixed",
-    "text": "Fixed\n\nAn exception raised inside the with block now always aborts the switch, even when the exception object is falsy. __exit__ guarded its re-raise with if exc_val:, a truthiness test that invokes the exception’s __bool__/__len__. An exception whose __bool__ returned False slipped past the guard, so the matched case action ran before the exception propagated. The guard now tests exc_val is not None, restoring the documented “no case actions run on exception” guarantee for every exception type. (#15)"
-  },
-  {
-    "objectID": "changelog/index.html#added-1",
-    "href": "changelog/index.html#added-1",
-    "title": "Changelog",
-    "section": "Added",
-    "text": "Added\n\nType information now ships with the package. A py.typed marker makes the hints public API, so switchlang’s signatures type-check and autocomplete in IDEs and type checkers. Every public signature is annotated — case() -&gt; bool, __enter__() -&gt; switch, __exit__(...), result -&gt; Any, and closed_range(...) -&gt; range — using modern, Python 3.9-safe syntax (from __future__ import annotations). (#13)\nDocumentation site at mkennedy.codes/docs/python-switch, built with Great Docs (Quarto): a landing page plus an API reference for switch and closed_range. Includes scripts/build_docs.py and scripts/serve_docs.py. (#13)\nclosed_range() now validates its step. A step less than 1 raises a clear ValueError instead of surfacing a raw range error (for step=0) or silently producing an empty range (for a negative step). (#14)\nuv add switchlang installation instructions alongside pip. (#13)"
-  },
-  {
-    "objectID": "changelog/index.html#changed-1",
-    "href": "changelog/index.html#changed-1",
-    "title": "Changelog",
-    "section": "Changed",
-    "text": "Changed\n\nPackaging modernized to pyproject.toml + hatchling: the version is read from package metadata, a [dev] extra is provided, Python 3.9–3.15 classifiers and a Typing :: Typed classifier are declared, and full project URLs (docs, repository, issues, PyPI, funding) are published. (#13)\ncase() now always returns bool. It previously returned None on a scalar no-match but False on a list no-match; the return value is now a consistent bool. (#13)\nTooling: ruff pinned to target-version = \"py39\" to match requires-python = \"&gt;=3.9\". (#13)"
-  },
-  {
-    "objectID": "changelog/index.html#fixed-1",
-    "href": "changelog/index.html#fixed-1",
-    "title": "Changelog",
-    "section": "Fixed",
-    "text": "Fixed\n\nclosed_range(start, stop, step) no longer overshoots stop when step &gt; 1. The inclusive bound was built as range(start, stop + step, step), which added a full extra step — e.g. closed_range(1, 6, 2) yielded [1, 3, 5, 7], letting 7 (a value outside the stated range) silently match the case. The bound is now computed as stop + 1, so values never pass stop while stop is still included when a step lands on it exactly (closed_range(1, 7, 2) -&gt; 1, 3, 5, 7). (#14)\n.result no longer breaks for matched cases that return an always-equal object. The “no result” sentinel was compared with ==, so a returned object with a permissive __eq__ (a NumPy array is the real-world case) made .result raise “No result has been computed” even though a result existed. The sentinel is now compared by identity (is). (#14)"
-  },
-  {
-    "objectID": "changelog/index.html#documentation",
-    "href": "changelog/index.html#documentation",
-    "title": "Changelog",
-    "section": "Documentation",
-    "text": "Documentation\n\nREADME refreshed: version and docs badges, a prominent link to the documentation site, an honest feature list (“Validates that case actions are callable”, replacing an inaccurate signature-verification claim), a new s.result bullet, a new “Fall-through and results” section, a new “Why not just match?” section, a closed_range usage example, and f-strings throughout. (#13)\nDocstrings rewritten to render as the API reference: switch is described as a context manager; default() documents that ordering is not enforced (register it last); case() documents its return contract, the ValueErrors it raises, and the internal no-match sentinel; result documents that the last function executed wins under fall-through; and closed_range is documented as returning a range object (not a “generator”) with its step semantics and ValueError. (#13)"
-  },
-  {
-    "objectID": "changelog/index.html#changed-2",
-    "href": "changelog/index.html#changed-2",
-    "title": "Changelog",
-    "section": "Changed",
-    "text": "Changed\n\nStandardized string literals on double quotes across the codebase and added an initial round of type annotations, including a fix for a potential type warning on s.result."
-  },
-  {
-    "objectID": "changelog/index.html#added-2",
-    "href": "changelog/index.html#added-2",
-    "title": "Changelog",
-    "section": "Added",
-    "text": "Added\n\nInitial public release of switchlang on PyPI: an explicit switch block for Python built on the with statement, with default cases, duplicate-case detection, list/range cases, opt-in fall-through, and the closed_range helper."
-  },
-  {
-    "objectID": "license.html",
-    "href": "license.html",
-    "title": "License",
+    "objectID": "package-info.html#dev",
+    "href": "package-info.html#dev",
+    "title": "Package Info",
     "section": "",
-    "text": "▶\n    License features — MIT License\n\n\n\n\n\nPermissions\n\nCommercial use\nModification\nDistribution\nPrivate use\n\n\nConditions\n\nLicense and copyright notice\n\n\nLimitations\n\nLiability\nWarranty\n\n\n\n\nMIT License\n\nCopyright (c) 2017 Michael Kennedy\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE."
+    "text": "Package\n\n\nVersion Constraint\n\n\nEnvironment Marker\n\n\nLast Published\n\n\nPyPI\n\n\n\n\n\n\npytest\n\n\n—\n\n\n\n\n2026-10-27\n\n\n\n\n\n\n\nipykernel\n\n\n—\n\n\npython_version &gt;= \"3.11\"\n\n\n2026-09-29\n\n\n\n\n\n\n\nnbclient\n\n\n—\n\n\npython_version &gt;= \"3.11\"\n\n\n2026-06-05\n\n\n\n\n\n\n\npyyaml\n\n\n—\n\n\npython_version &gt;= \"3.11\"\n\n\n2026-12-15"
   },
   {
-    "objectID": "reference/closed_range.html",
-    "href": "reference/closed_range.html",
-    "title": "closed_range()",
-    "section": "",
-    "text": "Create a closed range for a case: both start and stop are included.\n\n\nUsage\nSource\n\n\nclosed_range(start, stop, step=1)\n\n\nWith the default step of 1, closed_range(1, 5) covers 1, 2, 3, 4, 5 — unlike range(1, 5), the upper bound is part of the range. With a larger step the range never goes past stop: closed_range(1, 6, 2) covers 1, 3, 5, and stop itself is included when the step lands on it exactly, as in closed_range(1, 7, 2) -&gt; 1, 3, 5, 7.\n    with switch(value) as s:\n        s.case(closed_range(1, 5), lambda: \"1-to-5\")\n        s.case(closed_range(6, 7), lambda: \"6-or-7\")\n        s.default(lambda: 'default')\n\n\nParameters\n\n\nstart: int\n\nThe inclusive lower bound of the range.\n\nstop: int\n\nThe inclusive upper bound of the range.\n\nstep: int = 1\n\nThe step size between elements; must be 1 or greater (defaults to 1).\n\n\n\n\n\nReturns\n\n\n range\n\nA range object with a closed (inclusive) upper bound.\n\n\n\n\n\nRaises\n\n\n ValueError\n\nIf start is not less than stop, or step is less than 1.",
-    "crumbs": [
-      "Reference",
-      "Range helpers",
-      "closed_range"
-    ]
-  },
-  {
-    "objectID": "reference/switch.html",
-    "href": "reference/switch.html",
+    "objectID": "reference/switch.html#attributes",
+    "href": "reference/switch.html#attributes",
     "title": "switch",
-    "section": "",
-    "text": "An explicit switch statement for Python, implemented as a context manager.",
+    "section": "Attributes",
+    "text": "Attributes\n\n\n\nName\nDescription\n\n\n\n\nresult\nThe value returned by the function of the matched case.\n\n\n\n\n\n\n\nresult\n\nThe value returned by the function of the matched case.\n\n\nresult: Any\n\n\nWhen cases fall through, result is the return value of the last function executed.\n    value = 4\n    with switch(value) as s:\n        s.case(closed_range(1, 5), lambda: \"1-to-5\")\n        # ...\n\n    res = s.result  # res == '1-to-5'\n\n\nRaises\n\n\n Exception\n\nIf accessed before the switch block has exited and computed a result.",
     "crumbs": [
       "Reference",
       "The switch block",
@@ -279,71 +325,11 @@
     ]
   },
   {
-    "objectID": "reference/switch.html#result",
-    "href": "reference/switch.html#result",
+    "objectID": "reference/switch.html#methods",
+    "href": "reference/switch.html#methods",
     "title": "switch",
-    "section": "result",
-    "text": "result\n\nThe value returned by the function of the matched case.\n\n\nresult: Any\n\n\nWhen cases fall through, result is the return value of the last function executed.\n    value = 4\n    with switch(value) as s:\n        s.case(closed_range(1, 5), lambda: \"1-to-5\")\n        # ...\n\n    res = s.result  # res == '1-to-5'\n\n\nRaises\n\n\n Exception\n\nIf accessed before the switch block has exited and computed a result.",
-    "crumbs": [
-      "Reference",
-      "The switch block",
-      "switch"
-    ]
-  },
-  {
-    "objectID": "reference/switch.html#enter__",
-    "href": "reference/switch.html#enter__",
-    "title": "switch",
-    "section": "__enter__()",
-    "text": "__enter__()\n\nEnter the switch block.\n\n\nUsage\nSource\n\n\n__enter__()\n\n\nReturns\n\n\n switch\n\nThe switch instance itself (bind it with as s to register cases).",
-    "crumbs": [
-      "Reference",
-      "The switch block",
-      "switch"
-    ]
-  },
-  {
-    "objectID": "reference/switch.html#exit__",
-    "href": "reference/switch.html#exit__",
-    "title": "switch",
-    "section": "__exit__()",
-    "text": "__exit__()\n\nRun the matched case (and any fall-through cases) as the block exits.\n\n\nUsage\nSource\n\n\n__exit__(exc_type, exc_val, exc_tb)\n\n\nRaises\n\n\n Exception\n\nIf no case matched the value and no default case was registered.",
-    "crumbs": [
-      "Reference",
-      "The switch block",
-      "switch"
-    ]
-  },
-  {
-    "objectID": "reference/switch.html#init__",
-    "href": "reference/switch.html#init__",
-    "title": "switch",
-    "section": "__init__()",
-    "text": "__init__()\n\nCreate a new switch block that tests cases against value.\n\n\nUsage\nSource\n\n\n__init__(value)\n\n\nParameters\n\n\nvalue: Any\n\nThe value each case key is compared against.",
-    "crumbs": [
-      "Reference",
-      "The switch block",
-      "switch"
-    ]
-  },
-  {
-    "objectID": "reference/switch.html#case",
-    "href": "reference/switch.html#case",
-    "title": "switch",
-    "section": "case()",
-    "text": "case()\n\nRegister a case for the switch block:\n\n\nUsage\nSource\n\n\ncase(key, func, fallthrough=False)\n\n\n    with switch(val) as s:\n       s.case('a', function)\n       s.case('b', function, fallthrough=True)\n       s.default(function)\n\n\nParameters\n\n\nkey: Any\n\nKey for the case test. If this is a list or range, each item is added as a case for func.\n\nfunc: Callable[[], Any]\n\nAny callable taking no parameters, executed if this case matches.\n\nfallthrough: bool | None = False\n\nOptionally fall through to the subsequent case (defaults to False). None is reserved for internal use and leaves the fall-through state unchanged.\n\n\n\n\n\nReturns\n\n\n bool\n\nTrue if this case (or any item of a list or range key) matched the switch value, otherwise False.\n\n\n\n\n\nRaises\n\n\n ValueError\n\nIf the key is a duplicate, the key is an empty collection, or func is not callable.",
-    "crumbs": [
-      "Reference",
-      "The switch block",
-      "switch"
-    ]
-  },
-  {
-    "objectID": "reference/switch.html#default",
-    "href": "reference/switch.html#default",
-    "title": "switch",
-    "section": "default()",
-    "text": "default()\n\nRegister the default case: the action to run when no other case matches.\n\n\nUsage\nSource\n\n\ndefault(func)\n\n\nUse it as the optional final statement in the switch block. Note that the ordering is not enforced: if default() is registered before a case that also matches, both will run. Always register it last.\n    with switch(val) as s:\n       s.case(...)\n       s.case(...)\n       s.default(function)\n\n\nParameters\n\n\nfunc: Callable[[], Any]\n\nAny callable taking no parameters, executed if no other case matched.\n\n\n\n\n\nReturns\n\n\n None\n\nNone",
+    "section": "Methods",
+    "text": "Methods\n\n\n\nName\nDescription\n\n\n\n\n__enter__()\nEnter the switch block.\n\n\n__exit__()\nRun the matched case (and any fall-through cases) as the block exits.\n\n\n__init__()\nCreate a new switch block that tests cases against value.\n\n\ncase()\nRegister a case for the switch block:\n\n\ndefault()\nRegister the default case: the action to run when no other case matches.\n\n\n\n\n\n\n\n__enter__()\n\nEnter the switch block.\n\n\nUsage\nSource\n\n\n__enter__()\n\n\nReturns\n\n\n switch\n\nThe switch instance itself (bind it with as s to register cases).\n\n\n\n\n\n\n\n\n\n__exit__()\n\nRun the matched case (and any fall-through cases) as the block exits.\n\n\nUsage\nSource\n\n\n__exit__(\n    exc_type,\n    exc_val,\n    exc_tb,\n)\n\n\nRaises\n\n\n Exception\n\nIf no case matched the value and no default case was registered.\n\n\n\n\n\n\n\n\n\n__init__()\n\nCreate a new switch block that tests cases against value.\n\n\nUsage\nSource\n\n\n__init__(value)\n\n\nParameters\n\n\nvalue: Any\n\nThe value each case key is compared against.\n\n\n\n\n\n\n\n\n\ncase()\n\nRegister a case for the switch block:\n\n\nUsage\nSource\n\n\ncase(\n    key,\n    func,\n    fallthrough=False,\n)\n\n\n    with switch(val) as s:\n       s.case('a', function)\n       s.case('b', function, fallthrough=True)\n       s.default(function)\n\n\nParameters\n\n\nkey: Any\n\nKey for the case test. If this is a list or range, each item is added as a case for func.\n\nfunc: Callable[[], Any]\n\nAny callable taking no parameters, executed if this case matches.\n\nfallthrough: bool | None = False\n\nOptionally fall through to the subsequent case (defaults to False). None is reserved for internal use and leaves the fall-through state unchanged.\n\n\n\n\n\nReturns\n\n\n bool\n\nTrue if this case (or any item of a list or range key) matched the switch value, otherwise False.\n\n\n\n\n\nRaises\n\n\n ValueError\n\nIf the key is a duplicate, the key is an empty collection, or func is not callable.\n\n\n\n\n\n\n\n\n\ndefault()\n\nRegister the default case: the action to run when no other case matches.\n\n\nUsage\nSource\n\n\ndefault(func)\n\n\nUse it as the optional final statement in the switch block. Note that the ordering is not enforced: if default() is registered before a case that also matches, both will run. Always register it last.\n    with switch(val) as s:\n       s.case(...)\n       s.case(...)\n       s.default(function)\n\n\nParameters\n\n\nfunc: Callable[[], Any]\n\nAny callable taking no parameters, executed if no other case matched.\n\n\n\n\n\nReturns\n\n\n None\n\nNone",
     "crumbs": [
       "Reference",
       "The switch block",
@@ -355,7 +341,7 @@
     "href": "user-guide/alternatives.html",
     "title": "switch, dict, if/elif or match?",
     "section": "",
-    "text": "Python has three ordinary ways to dispatch on a value, and each one is right for something. This page sets them next to switchlang so you can pick on purpose.\n\nThe short version\n\n\n\n\n\n\n\nYou want to…\nReach for\n\n\n\n\nTake data apart by shape (tuples, dataclasses, nested structures)\nmatch\n\n\nLook up one of a fixed set of values, nothing else\na dict\n\n\nBranch on arbitrary conditions, not just equality\nif / elif / else\n\n\nDispatch on values with ranges, shared actions, a captured result, duplicate checking and optional fall-through\nswitch\n\n\n\n\n\nA dict of functions\nhandlers = {1: method_on_one, 2: method_on_two, 3: method_three}\nresult = handlers.get(value, default_method)()\nFor a handful of simple keys this is hard to beat. It gets awkward when several keys share an action (each one is written out), when a key is a range (unrolled by hand), and when a key is accidentally repeated: a dict literal silently keeps the last value, so the earlier handler disappears with no error. switchlang raises on the duplicate the first time the block runs, and lists and ranges are one line each.\nA dict also has no notion of “nothing matched.” .get() with a default hides that; [] on a missing key raises KeyError with no sense of which switch failed. switchlang requires a default() or raises with the value in the message.\n\n\nif / elif / else\nif action == 'c' or action == 'a':\n    result = create_account()\nelif action == 'l':\n    result = log_into_account()\nelif action == 'a':\n    result = update_availability()\nelse:\n    unknown_command()\nThis is the most flexible option, because each branch can test anything, not just equality. It is also where two quiet bugs live. The 'a' in the third branch is dead code, because the first branch already claims it, and nothing in Python will say so. And the else forgot to set result, which only matters on the branch nobody tests. switchlang turns the first into a ValueError at registration and makes the second impossible, because every case including the default contributes a result.\nUse if / elif when the tests aren’t equality tests. Use a switch when they are.\n\n\nmatch\nPython 3.10’s structural pattern matching is excellent at what it was built for: destructuring data by shape.\nmatch event:\n    case {'type': 'click', 'x': x, 'y': y}:\n        handle_click(x, y)\n    case {'type': 'key', 'code': code}:\n        handle_key(code)\nCompared with a value switch, it covers different ground:\n\nNo fall-through. match arms are exclusive. switchlang’s fall-through is opt-in per case.\nArms are syntax, not data. You can’t build match cases from a list at runtime. s.case(some_list, action) is a method call, so you can (see Patterns).\nThe capture trap. In a case pattern, a bare name such as case other: doesn’t compare against a variable named other; it binds a new one and matches everything. Keys in switchlang are values, so this can’t happen.\nNo result capture. match arms are blocks of statements. switchlang dispatches to callables and hands back the chosen one’s return value as s.result.\nPython version. match needs 3.10 or newer. switchlang runs on 3.9 and newer.\n\nIf you are matching on structure, use match. If you are dispatching on values and want ranges, shared actions, a result and the validation described in Errors and validation, use switchlang.\n\n\nWhat switchlang is not\nIt is not faster than any of the above; a switch block does a little more work than a dict lookup, because it validates as it goes. It is not a language change, and it won’t be recognized by tools that understand match. It is a small, readable library for the common case of “here is a value, here is what to do for each of its possibilities,” written so that the code looks like that sentence.",
+    "text": "Python has three ordinary ways to dispatch on a value, and each one is right for something. This page sets them next to switchlang so you can pick on purpose.\n\nThe short version\n\n\n\nYou want to…\nReach for\n\n\n\n\nTake data apart by shape (tuples, dataclasses, nested structures)\nmatch\n\n\nLook up one of a fixed set of values, nothing else\na dict\n\n\nBranch on arbitrary conditions, not just equality\nif / elif / else\n\n\nDispatch on values with ranges, shared actions, a captured result, duplicate checking and optional fall-through\nswitch\n\n\n\n\n\nA dict of functions\nhandlers = {1: method_on_one, 2: method_on_two, 3: method_three}\nresult = handlers.get(value, default_method)()\nFor a handful of simple keys this is hard to beat. It gets awkward when several keys share an action (each one is written out), when a key is a range (unrolled by hand), and when a key is accidentally repeated: a dict literal silently keeps the last value, so the earlier handler disappears with no error. switchlang raises on the duplicate the first time the block runs, and lists and ranges are one line each.\nA dict also has no notion of “nothing matched.” .get() with a default hides that; [] on a missing key raises KeyError with no sense of which switch failed. switchlang requires a default() or raises with the value in the message.\n\n\nif / elif / else\nif action == 'c' or action == 'a':\n    result = create_account()\nelif action == 'l':\n    result = log_into_account()\nelif action == 'a':\n    result = update_availability()\nelse:\n    unknown_command()\nThis is the most flexible option, because each branch can test anything, not just equality. It is also where two quiet bugs live. The 'a' in the third branch is dead code, because the first branch already claims it, and nothing in Python will say so. And the else forgot to set result, which only matters on the branch nobody tests. switchlang turns the first into a ValueError at registration and makes the second impossible, because every case including the default contributes a result.\nUse if / elif when the tests aren’t equality tests. Use a switch when they are.\n\n\nmatch\nPython 3.10’s structural pattern matching is excellent at what it was built for: destructuring data by shape.\nmatch event:\n    case {'type': 'click', 'x': x, 'y': y}:\n        handle_click(x, y)\n    case {'type': 'key', 'code': code}:\n        handle_key(code)\nCompared with a value switch, it covers different ground:\n\nNo fall-through. match arms are exclusive. switchlang’s fall-through is opt-in per case.\nArms are syntax, not data. You can’t build match cases from a list at runtime. s.case(some_list, action) is a method call, so you can (see Patterns).\nThe capture trap. In a case pattern, a bare name such as case other: doesn’t compare against a variable named other; it binds a new one and matches everything. Keys in switchlang are values, so this can’t happen.\nNo result capture. match arms are blocks of statements. switchlang dispatches to callables and hands back the chosen one’s return value as s.result.\nPython version. match needs 3.10 or newer. switchlang runs on 3.9 and newer.\n\nIf you are matching on structure, use match. If you are dispatching on values and want ranges, shared actions, a result and the validation described in Errors and validation, use switchlang.\n\n\nWhat switchlang is not\nIt is not faster than any of the above; a switch block does a little more work than a dict lookup, because it validates as it goes. It is not a language change, and it won’t be recognized by tools that understand match. It is a small, readable library for the common case of “here is a value, here is what to do for each of its possibilities,” written so that the code looks like that sentence.",
     "crumbs": [
       "User Guide",
       "Go further",

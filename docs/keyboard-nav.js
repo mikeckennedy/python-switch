@@ -33,6 +33,12 @@
         return _i18nCache[key] || fallback;
     }
 
+    // The directory of the API, CLI and MCP references, which `reference.output` sets
+    var REF_DIR = (function() {
+        var meta = document.querySelector('meta[name="gd-reference-dir"]');
+        return ((meta && meta.content) || 'reference') + '/';
+    })();
+
     // State
     var overlay = null;
     var isOverlayOpen = false;
@@ -125,7 +131,7 @@
     }
 
     function hasUserGuide() { return !!findNavbarLink('user-guide/'); }
-    function hasReference() { return !!findNavbarLink('reference/'); }
+    function hasReference() { return !!findNavbarLink(REF_DIR); }
 
     function navigateUserGuide() {
         var link = findNavbarLink('user-guide/');
@@ -133,7 +139,7 @@
     }
 
     function navigateReference() {
-        var link = findNavbarLink('reference/');
+        var link = findNavbarLink(REF_DIR);
         if (link) window.location.href = link.getAttribute('href');
     }
 
@@ -253,24 +259,25 @@
     }
 
     /**
-     * Detect whether the current page is a Reference page (API or CLI).
+     * Detect whether the current page is an API, CLI or MCP reference page.
      */
     function isReferencePage() {
-        return document.body.classList.contains('gd-ref-sidebar');
+        var classes = document.body.classList;
+        return classes.contains('doc-reference') || classes.contains('doc-api-page');
     }
 
     /**
      * Detect whether the current page is CLI Reference (vs API Reference).
      */
     function isCliReferencePage() {
-        return window.location.pathname.indexOf('/reference/cli/') !== -1;
+        return window.location.pathname.indexOf('/' + REF_DIR + 'cli/') !== -1;
     }
 
     /**
      * Detect whether the current page is MCP Reference.
      */
     function isMcpReferencePage() {
-        return window.location.pathname.indexOf('/reference/mcp/') !== -1;
+        return window.location.pathname.indexOf('/' + REF_DIR + 'mcp/') !== -1;
     }
 
     /**
@@ -282,11 +289,11 @@
         // Fallback detection
         var sections = ['api'];
         if (document.querySelector('.reference-switcher-container') ||
-            document.querySelector('a[href*="/reference/cli/"]') ||
+            document.querySelector('a[href*="/' + REF_DIR + 'cli/"]') ||
             isCliReferencePage()) {
             sections.push('cli');
         }
-        if (document.querySelector('a[href*="/reference/mcp/"]') ||
+        if (document.querySelector('a[href*="/' + REF_DIR + 'mcp/"]') ||
             isMcpReferencePage()) {
             sections.push('mcp');
         }
@@ -301,7 +308,7 @@
         // reference-switcher.js into the hidden sidebar), any <a> to CLI docs,
         // or being on a CLI page itself.
         return !!document.querySelector('.reference-switcher-container') ||
-               !!document.querySelector('a[href*="/reference/cli/"]') ||
+               !!document.querySelector('a[href*="/' + REF_DIR + 'cli/"]') ||
                isCliReferencePage();
     }
 
@@ -318,9 +325,11 @@
         else if (isCliReferencePage()) currentRef = 'cli';
 
         var sectionMeta = {
-            api: { label: _gdT('api', 'Python API'), svg: '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>' },
+            // Python and MCP are names, so they are not translated. The icons match the
+            // sidebar's switcher: the Python logo from Tabler Icons (MIT) and Lucide's plug (ISC).
+            api: { label: 'Python', svg: '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9h-7a2 2 0 0 0 -2 2v4a2 2 0 0 0 2 2h3"></path><path d="M12 15h7a2 2 0 0 0 2 -2v-4a2 2 0 0 0 -2 -2h-3"></path><path d="M8 9v-4a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v5a2 2 0 0 1 -2 2h-4a2 2 0 0 0 -2 2v5a2 2 0 0 0 2 2h4a2 2 0 0 0 2 -2v-4"></path><path d="M11 6l0 .01"></path><path d="M13 18l0 .01"></path></svg>' },
             cli: { label: _gdT('cli', 'CLI'), svg: '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>' },
-            mcp: { label: _gdT('mcp', 'MCP Server'), svg: '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2" ry="2"></rect><rect x="9" y="9" width="6" height="6"></rect><line x1="9" y1="1" x2="9" y2="4"></line><line x1="15" y1="1" x2="15" y2="4"></line><line x1="9" y1="20" x2="9" y2="23"></line><line x1="15" y1="20" x2="15" y2="23"></line><line x1="20" y1="9" x2="23" y2="9"></line><line x1="20" y1="14" x2="23" y2="14"></line><line x1="1" y1="9" x2="4" y2="9"></line><line x1="1" y1="14" x2="4" y2="14"></line></svg>' }
+            mcp: { label: 'MCP', svg: '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-5"></path><path d="M9 8V2"></path><path d="M15 8V2"></path><path d="M18 8v5a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4V8Z"></path></svg>' }
         };
 
         var html = '<div class="gd-menu-ref-switcher">';
@@ -501,7 +510,7 @@
         var buttons = overlay.querySelectorAll('.gd-menu-ref-switcher-btn');
         if (!buttons.length) return;
 
-        var basePath = window.location.pathname.split('/reference/')[0];
+        var basePath = window.location.pathname.split('/' + REF_DIR)[0];
         var cache = {}; // cache fetched items by ref type
 
         // Pre-populate current section's items from what's already rendered
@@ -510,9 +519,9 @@
         else if (isCliReferencePage()) currentType = 'cli';
 
         var refPaths = {
-            api: basePath + '/reference/index.html',
-            cli: basePath + '/reference/cli/index.html',
-            mcp: basePath + '/reference/mcp/index.html'
+            api: basePath + '/' + REF_DIR + 'index.html',
+            cli: basePath + '/' + REF_DIR + 'cli/index.html',
+            mcp: basePath + '/' + REF_DIR + 'mcp/index.html'
         };
 
         for (var i = 0; i < buttons.length; i++) {
@@ -538,7 +547,7 @@
                     }
 
                     // Fetch the target section's index page and parse its sidebar
-                    var url = refPaths[refType] || basePath + '/reference/index.html';
+                    var url = refPaths[refType] || refPaths.api;
 
                     fetch(url)
                         .then(function(res) { return res.text(); })
@@ -799,6 +808,20 @@
         }
     }
 
+    /**
+     * The wide layout toggle exists and is shown (wide enough viewport)
+     */
+    function hasWideToggle() {
+        return !!document.querySelector('.gd-wide-toggle') &&
+            document.documentElement.classList.contains('gd-wide-capable');
+    }
+
+    function toggleWideLayout() {
+        if (hasWideToggle()) {
+            document.querySelector('.gd-wide-toggle').click();
+        }
+    }
+
     // ── Help Overlay ─────────────────────────────────────────────────────
 
     var SHORTCUT_GROUPS = [
@@ -820,6 +843,7 @@
             shortcuts: [
                 { keys: ['d'], descKey: 'kb_toggle_dark', descFallback: 'Toggle dark mode' },
                 { keys: ['c'], descKey: 'kb_copy_page', descFallback: 'Copy page as Markdown' },
+                { keys: ['w'], descKey: 'kb_toggle_wide', descFallback: 'Toggle wide layout', visible: hasWideToggle },
             ]
         },
         {
@@ -1030,6 +1054,13 @@
             case 'c':
                 e.preventDefault();
                 copyPage();
+                break;
+
+            case 'w':
+                if (hasWideToggle()) {
+                    e.preventDefault();
+                    toggleWideLayout();
+                }
                 break;
 
             case 'Escape':

@@ -1,7 +1,8 @@
 ---
 name: switchlang
-description: >
-  Adds switch blocks to the Python language. Use when writing Python code that uses the switchlang package.
+description: >-
+  Adds switch blocks to the Python language. Use when writing Python code that
+  uses the switchlang package.
 license: MIT
 compatibility: Requires Python >=3.9.
 ---

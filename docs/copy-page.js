@@ -5,7 +5,8 @@
  * - "Copy as Markdown" — copies the page's .md content to clipboard
  * - "View as Markdown" — navigates to the .md version of the page
  *
- * The .md files are generated alongside .html files by the post-render script.
+ * The markdown-pages filter writes each .md file beside its .html page during
+ * the Quarto render.
  */
 
 (function() {
@@ -51,6 +52,9 @@
         var titleBlock = document.getElementById('title-block-header');
         if (!titleBlock) return;
 
+        // Skip the generated homepage
+        if (document.body.classList.contains('gd-homepage')) return;
+
         // Skip the Skills page (has its own layout)
         if (document.querySelector('.gd-skills-install')) return;
 
@@ -64,7 +68,7 @@
         if (document.body.classList.contains('gd-blog-index')) return;
 
         // Skip reference index pages (API, CLI, MCP)
-        if (document.body.classList.contains('doc-reference-index')) return;
+        if (document.body.classList.contains('doc-reference')) return;
 
         // Create the widget container
         var widget = document.createElement('div');

@@ -49,7 +49,7 @@ include_in_header:
 # format) — that file is the single source of truth, NOT GitHub Releases.
 # Disable Great Docs' release-driven changelog and render CHANGELOG.md instead
 # via the "Changelog" section below; scripts/build_docs.py stages the file into
-# changelog/index.qmd before each build.
+# docs-source/changelog/index.qmd before each build.
 changelog:
   enabled: false
 
@@ -86,7 +86,7 @@ skill:
   # model (cases run on block exit), lambda argument binding, fall-through
   # mechanics, and key semantics — things the API signatures can't convey.
   # Adapted from the python-switch_reference.md agent guide.
-  extra_body: skill_extra_body.md
+  extra_body: ../skill_extra_body.md
   gotchas:
     - "Cases execute on block exit, not at registration: case()/default() only register; the matched function runs in __exit__, and s.result is only readable after the with block (reading it inside raises)."
     - "Case functions take no parameters — bind arguments with a lambda: s.case('b', lambda: process(val)). Passing process(val) calls it immediately and registers its return value."
@@ -122,6 +122,10 @@ authors:
     email: michael@talkpython.fm
     github: mikeckennedy
     homepage: https://mkennedy.codes
+
+# Keep each class's members on its own page. Since 0.18.0 Great Docs otherwise gives every member
+# its own page once a class has more than five, which would move the published addresses.
+members_on_same_page: true
 
 # API Reference Structure
 # -----------------------

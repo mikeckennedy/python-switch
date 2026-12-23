@@ -15,7 +15,7 @@ from `s.result`. The whole library is ~200 lines with **zero runtime dependencie
 - The package ships type hints and a `py.typed` marker (PEP 561). It is
   `Typing :: Typed`.
 - **The default git branch is `master`, not `main`.** Several tools (and
-  `great-docs.yml`) hard-code this.
+  `docs-source/great-docs.yml`) hard-code this.
 
 ## Repository layout
 
@@ -25,18 +25,19 @@ from `s.result`. The whole library is ~200 lines with **zero runtime dependencie
 | [switchlang/__switchlang_impl.py](switchlang/__switchlang_impl.py) | **The entire implementation** — `switch` class and `closed_range()`. Make code changes here. |
 | [switchlang/py.typed](switchlang/py.typed) | PEP 561 marker so type checkers read our hints. |
 | [tests/test_core.py](tests/test_core.py) | The whole test suite (30 `unittest`-style tests). |
-| [user_guide/](user_guide/) | The **User Guide**: hand-written Quarto `.qmd` pages (page order set under `user_guide:` in `great-docs.yml`). Their ```` ```{python} ```` cells are **executed at build time** on every build (Quarto's freeze cache is disabled via `freeze: false` in `great-docs.yml`), so examples show real output and a behavior change breaks the build rather than going stale. |
+| [docs-source/user_guide/](docs-source/user_guide/) | The **User Guide**: hand-written Quarto `.qmd` pages (page order set under `user_guide:` in `great-docs.yml` beside it). Their ```` ```{python} ```` cells are **executed at build time** on every build (Quarto's freeze cache is disabled via `freeze: false` there), so examples show real output and a behavior change breaks the build rather than going stale. |
 | [pyproject.toml](pyproject.toml) | Packaging (hatchling), metadata, version, `[dev]` extra. |
 | [ruff.toml](ruff.toml) | Lint + format config. |
-| [great-docs.yml](great-docs.yml) | Docs site config (Great Docs / Quarto). |
+| [docs-source/great-docs.yml](docs-source/great-docs.yml) | Docs site config (Great Docs / Quarto). |
 | [scripts/build_docs.py](scripts/build_docs.py) | Builds docs and mirrors them into `docs/`. |
-| [scripts/postprocess_site.py](scripts/postprocess_site.py) | Post-build fix-ups on `docs/`: rewrites the navbar version badge from `pyproject.toml` + `CHANGELOG.md`, and appends the User Guide pages to `llms.txt` (Great Docs writes it before the guide is wired in). |
+| [scripts/postprocess_site.py](scripts/postprocess_site.py) | Post-build fix-ups on `docs/`: rewrites the navbar version badge from `pyproject.toml` + `CHANGELOG.md`, and appends the User Guide pages to `llms.txt` (Great Docs lists only the API reference there). |
 | [scripts/serve_docs.py](scripts/serve_docs.py) | Local preview that mimics the nginx subpath. |
 | [docs/](docs/) | **Generated** static site (committed, served at `mkennedy.codes/docs/python-switch`). Do not hand-edit. |
 | [README.md](README.md) | The narrative/marketing docs and rationale. Keep in sync with behavior. |
 
 Generated / ignored artifacts you should not edit or commit by hand: `docs/`
-(regenerate it), `great-docs/` (ephemeral build dir, gitignored), `dist/`,
+(regenerate it), `docs-source/_quarto/`, `docs-source/_site/` and
+`docs-source/changelog/` (ephemeral build output, gitignored), `dist/`,
 `*.egg-info/`, `venv/`.
 
 ## The public API and its semantics
@@ -119,15 +120,15 @@ There is a **local, gitignored** uv-managed `venv/` — it is **not** in the rep
 on a fresh checkout it is absent (and even on the maintainer's machine its symlinks may
 be broken). **Never rely on `venv/bin/python` existing**; use `uv run`, which provisions
 the environment on demand. Note that the tracked [.vscode/tasks.json](.vscode/tasks.json)
-and [.vscode/launch.json](.vscode/launch.json) (Build / Preview Docs) hard-code
-`venv/bin/python` and `venv/bin/great-docs`, so those IDE configs only work once such a
+and [.vscode/launch.json](.vscode/launch.json) (Build Docs) hard-code
+`venv/bin/python`, so that IDE config only works once such a
 venv exists at that path — prefer `uv run` from the CLI.
 
 ```bash
 # Run the test suite — fast path, no extra deps (tests are unittest-based):
 uv run python -m unittest discover -s tests
 
-# Or with pytest + the full dev environment (pulls in great-docs and its deps):
+# Or with pytest + the full dev environment (adds what the guide's cells need to run):
 uv run --extra dev pytest -q
 
 # Lint and format (config in ruff.toml):
@@ -149,7 +150,7 @@ Coding constraints — match the existing style:
   `uvx ty check switchlang`; there is no CI gate for types.
 - When you change behavior, update **all four** places that document it:
   the **docstrings** in `__switchlang_impl.py` (source of the API reference),
-  the **README**, the **User Guide** pages in `user_guide/`, and the **tests**. Then
+  the **README**, the **User Guide** pages in `docs-source/user_guide/`, and the **tests**. Then
   rebuild the docs; the guide's executed code cells will fail the build if a page's
   example no longer behaves as written.
 - **Docs voice.** The README and User Guide are deliberately written with a narrative,
@@ -183,8 +184,8 @@ Coding constraints — match the existing style:
   ([Keep a Changelog](https://keepachangelog.com/) format). Record every
   user-facing change there under the `## [Unreleased]` heading; on release, rename
   that heading to the new version. The docs site renders this file —
-  `scripts/build_docs.py` stages `CHANGELOG.md` into `changelog/index.qmd` before
-  each build (configured in `great-docs.yml`), so the generated `docs/changelog/`
+  `scripts/build_docs.py` stages `CHANGELOG.md` into `docs-source/changelog/index.qmd`
+  before each build (configured in `docs-source/great-docs.yml`), so the generated `docs/changelog/`
   output is **not** a source you edit.
 
 ## Documentation pipeline
@@ -193,7 +194,8 @@ Docs are built with **Great Docs** (Quarto) and **dynamically introspect** the
 installed package, so the docstrings in `__switchlang_impl.py` are the real source
 of the API reference. The flow:
 
-1. `scripts/build_docs.py` runs `great-docs build` (output -> `great-docs/_site`,
+1. `scripts/build_docs.py` builds `docs-source/` with the latest Great Docs release,
+   through `uvx --with-editable .` (never one from the venv; output -> `docs-source/_site`,
    which is ephemeral/gitignored), **mirrors it into the committed `docs/`
    folder** (full replace, so deleted pages don't linger), then runs the
    `scripts/postprocess_site.py` fix-ups on `docs/` (version badge; see above). It
@@ -204,12 +206,15 @@ of the API reference. The flow:
    absolute-path asset bugs.
 3. Production serves the committed `docs/` at `https://mkennedy.codes/docs/python-switch/`.
 
-`great-docs.yml` has documented gotchas (subpath `site_url` needs a trailing
+Quarto runs the User Guide's cells on `venv/bin/python` when that exists, so the venv needs
+`ipykernel`, `nbclient` and `pyyaml` (they are in the `[dev]` extra).
+
+`docs-source/great-docs.yml` has documented gotchas (subpath `site_url` needs a trailing
 slash; SEO `canonical.base_url` must be set explicitly or the sitemap points at
 the wrong domain; `mcp.enabled` is disabled; `source.branch` is `master`). The
 generated site also includes agent-skill descriptors under
 [docs/.well-known/](docs/.well-known/) and `llms.txt`/`llms-full.txt` — these are
-**build output** (produced from the docstrings and `great-docs.yml`), so edit the
+**build output** (produced from the docstrings and `docs-source/`), so edit the
 sources and rebuild rather than hand-editing them.
 
 ## Quick checklist for a typical change
@@ -217,8 +222,8 @@ sources and rebuild rather than hand-editing them.
 1. Edit [switchlang/__switchlang_impl.py](switchlang/__switchlang_impl.py).
 2. Update/extend [tests/test_core.py](tests/test_core.py) and run
    `uv run python -m unittest discover -s tests`.
-3. Keep docstrings, [README.md](README.md) and the [user_guide/](user_guide/) pages in sync with the new behavior.
+3. Keep docstrings, [README.md](README.md) and the [docs-source/user_guide/](docs-source/user_guide/) pages in sync with the new behavior.
 4. Add a `## [Unreleased]` entry to [CHANGELOG.md](CHANGELOG.md) for any user-facing change.
 5. `uvx ruff format . && uvx ruff check .`
-6. If docs-visible, rebuild: `uv run --extra dev python scripts/build_docs.py`.
+6. If docs-visible, rebuild: `GH_TOKEN=$(gh auth token) uv run --extra dev python scripts/build_docs.py`.
 7. Bump `[project].version` in [pyproject.toml](pyproject.toml) if releasing.

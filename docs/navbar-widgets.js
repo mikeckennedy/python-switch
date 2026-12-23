@@ -2,14 +2,14 @@
  * Navbar Widget Collector for Great Docs
  *
  * Consolidates all right-side navbar widgets (dark-mode toggle, keyboard
- * shortcuts button, GitHub icon/widget, and search) into a single flex
+ * shortcuts button, repository icon/widget, and search) into a single flex
  * container (#gd-navbar-widgets) placed inside .quarto-navbar-tools.
  *
  * This guarantees uniform spacing (via CSS gap) and a predictable order
  * regardless of which widgets are enabled or the order scripts execute.
  *
  * Must be loaded AFTER the individual widget scripts (dark-mode-toggle.js,
- * keyboard-nav.js, github-widget.js) and is included unconditionally.
+ * keyboard-nav.js, repository-widget.js) and is included unconditionally.
  */
 (function () {
     'use strict';
@@ -36,6 +36,21 @@
         wrapper.appendChild(el);
     }
 
+    // A navbar from `quarto.website` can hold other icon-only items, so the build
+    // then names the repository icon's address in a meta tag, empty when the
+    // navbar has no repository icon. Otherwise the only icon-only item is it.
+    function repositoryIcon(containerFluid) {
+        var items = containerFluid.querySelectorAll('#navbarCollapse .nav-item.compact');
+        var marker = document.querySelector('meta[name="gd-repository-icon"]');
+        if (!marker) return items[0] || null;
+        if (!marker.content) return null;
+        for (var i = 0; i < items.length; i++) {
+            var link = items[i].querySelector('.nav-link');
+            if (link && link.getAttribute('href') === marker.content) return items[i];
+        }
+        return null;
+    }
+
     function collect() {
         var containerFluid = document.querySelector('.navbar .container-fluid');
         if (!containerFluid) return;
@@ -58,10 +73,8 @@
             if (kbLi && !kbLi.hasChildNodes()) kbLi.remove();
         }
 
-        // 3. GitHub icon — compact nav-item (unwrap the <a> from its <li>)
-        var compactItem = containerFluid.querySelector(
-            '#navbarCollapse .nav-item.compact'
-        );
+        // 3. Repository icon — compact nav-item (unwrap the <a> from its <li>)
+        var compactItem = repositoryIcon(containerFluid);
         if (compactItem) {
             var link = compactItem.querySelector('.nav-link');
             if (link) {
@@ -71,12 +84,12 @@
             }
         }
 
-        // 4. GitHub widget — #github-widget (unwrap from its <li>)
-        var ghWidget = document.getElementById('github-widget');
-        if (ghWidget) {
-            var ghLi = ghWidget.closest('li.nav-item');
-            moveToWrapper(wrapper, ghWidget);
-            if (ghLi && !ghLi.hasChildNodes()) ghLi.remove();
+        // 4. Repository widget — #repository-widget (unwrap from its <li>)
+        var repoWidget = document.getElementById('repository-widget');
+        if (repoWidget) {
+            var repoLi = repoWidget.closest('li.nav-item');
+            moveToWrapper(wrapper, repoWidget);
+            if (repoLi && !repoLi.hasChildNodes()) repoLi.remove();
         }
 
         // 4b. Version selector — #gd-version-selector
@@ -89,7 +102,8 @@
         var search = document.getElementById('quarto-search');
         if (search) moveToWrapper(wrapper, search);
 
-        // Clean up the now-empty ul.ms-auto
+        // Clean up the now-empty ul.ms-auto. An icon-only item has no text
+        // but is not empty: a `quarto.website` navbar may put one there.
         var msAuto = containerFluid.querySelector(
             '#navbarCollapse .navbar-nav.ms-auto'
         );
@@ -99,7 +113,7 @@
                 function (li) {
                     if (
                         !li.textContent.trim() &&
-                        !li.querySelector('button, input, img, svg')
+                        !li.querySelector('button, input, img, svg, i.bi')
                     ) {
                         li.remove();
                     }
@@ -251,5 +265,22 @@
   // Re-fit once web fonts settle (metrics can change after swap).
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(fit);
+  }
+})();
+
+/**
+ * Add a release tooltip to a navbar with only a logo.
+ *
+ * Quarto cannot add attributes to the logo link, so the build passes the
+ * tooltip HTML in a header meta tag. This script copies it onto the link,
+ * where `tooltips.js` turns it into a Tippy tooltip.
+ */
+(function () {
+  "use strict";
+
+  var meta = document.querySelector('meta[name="gd-logo-tooltip"]');
+  var logo = document.querySelector(".navbar-brand-logo");
+  if (meta && logo && !logo.hasAttribute("data-tippy-content")) {
+    logo.setAttribute("data-tippy-content", meta.content);
   }
 })();

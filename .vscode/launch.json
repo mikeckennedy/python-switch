@@ -12,12 +12,9 @@
         },
         {
             "name": "Preview Docs",
-            "type": "debugpy",
+            "type": "node-terminal",
             "request": "launch",
-            "program": "${workspaceFolder}/venv/bin/great-docs",
-            "args": ["preview"],
-            "console": "integratedTerminal",
-            "python": "${workspaceFolder}/venv/bin/python",
+            "command": "uvx --python 3.14 --from great-docs@latest --with-editable . great-docs preview --config docs-source/great-docs.yml",
             "cwd": "${workspaceFolder}"
         },
         {

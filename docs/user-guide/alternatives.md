@@ -2,8 +2,7 @@
 
 Python has three ordinary ways to dispatch on a value, and each one is right for something. This page sets them next to switchlang so you can pick on purpose.
 
-
-# The short version
+## The short version
 
 | You want to… | Reach for |
 |----|----|
@@ -12,8 +11,7 @@ Python has three ordinary ways to dispatch on a value, and each one is right for
 | Branch on arbitrary conditions, not just equality | `if / elif / else` |
 | Dispatch on values with ranges, shared actions, a captured result, duplicate checking and optional fall-through | [switch](../reference/switch.md#switchlang.switch) |
 
-
-# A `dict` of functions
+## A `dict` of functions
 
 ``` python
 handlers = {1: method_on_one, 2: method_on_two, 3: method_three}
@@ -24,8 +22,7 @@ For a handful of simple keys this is hard to beat. It gets awkward when several 
 
 A dict also has no notion of "nothing matched." `.get()` with a default hides that; `[]` on a missing key raises `KeyError` with no sense of which switch failed. switchlang requires a [default()](../reference/switch.md#switchlang.switch.default) or raises with the value in the message.
 
-
-# `if / elif / else`
+## `if / elif / else`
 
 ``` python
 if action == 'c' or action == 'a':
@@ -42,8 +39,7 @@ This is the most flexible option, because each branch can test anything, not jus
 
 Use `if / elif` when the tests aren't equality tests. Use a switch when they are.
 
-
-# `match`
+## `match`
 
 Python 3.10's structural pattern matching is excellent at what it was built for: destructuring data by shape.
 
@@ -65,7 +61,6 @@ Compared with a value switch, it covers different ground:
 
 If you are matching on structure, use `match`. If you are dispatching on values and want ranges, shared actions, a result and the validation described in [Errors and validation](errors.md), use switchlang.
 
-
-# What switchlang is not
+## What switchlang is not
 
 It is not faster than any of the above; a switch block does a little more work than a dict lookup, because it validates as it goes. It is not a language change, and it won't be recognized by tools that understand `match`. It is a small, readable library for the common case of "here is a value, here is what to do for each of its possibilities," written so that the code looks like that sentence.

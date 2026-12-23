@@ -2,11 +2,9 @@
 
 A few shapes that come up again and again once a switch block is available. Each example runs as shown.
 
-
-# Wrap the block in a function
+## Wrap the block in a function
 
 Most switch blocks exist to produce a value, and a function that returns `s.result` is the cleanest way to use one. It gives the switch a name, keeps `s` out of the enclosing scope, and makes the result available where the caller wants it:
-
 
 ``` python
 from switchlang import switch, closed_range
@@ -24,14 +22,11 @@ def shipping_cost(weight_kg):
 print(shipping_cost(1), shipping_cost(4), shipping_cost(12), shipping_cost(80))
 ```
 
-
     5.0 9.5 19.0 quote required
 
-
-# A command loop
+## A command loop
 
 The example that motivated the library: a loop that reads a command and dispatches on it. The input is scripted here so the page can run, but the shape is the same with `input()`:
-
 
 ``` python
 inputs = iter(['a', '3', 'v', 'q'])
@@ -68,20 +63,16 @@ while state['running']:
     print(f'{action!r} -> {s.result}')
 ```
 
-
     'a' -> create account
     '3' -> level set to 3
     'v' -> view bookings
     'q' -> bye
 
-
 Two things to notice. The lambdas close over `action`, so the digit case can read the value that matched. And the digit keys are built with a list comprehension: a case key is an ordinary expression, so it can come from anywhere.
 
-
-# Cases built from data
+## Cases built from data
 
 Because [case()](../reference/switch.md#switchlang.switch.case) is a method call, you can register cases in a loop. That makes a switch block a good front end for a table of handlers that lives in configuration or is assembled at startup:
-
 
 ``` python
 parsers = {
@@ -100,17 +91,13 @@ with switch(extension) as s:
 print(s.result)
 ```
 
-
     parse as YAML
-
 
 You still get duplicate detection and the "nothing matched" check, which a bare dict lookup doesn't give you. If the table is the whole story and never changes, a dict is fine on its own; the switch earns its keep when some cases are data and others are code.
 
-
-# A state machine on tuple keys
+## A state machine on tuple keys
 
 Tuples are hashable, so a `(state, event)` pair is a valid key. That turns a transition table into a switch block, with [default()](../reference/switch.md#switchlang.switch.default) as "stay where you are":
-
 
 ``` python
 from enum import Enum, auto
@@ -139,7 +126,6 @@ for event in ['start', 'error', 'retry', 'start', 'finish', 'start']:
     print(f'{event:7} -> {job.name}')
 ```
 
-
     start   -> RUNNING
     error   -> FAILED
     retry   -> QUEUED
@@ -147,11 +133,9 @@ for event in ['start', 'error', 'retry', 'start', 'finish', 'start']:
     finish  -> DONE
     start   -> DONE
 
-
 The last `'start'` arrives in `DONE`, where it means nothing, and the default keeps the job where it is.
 
-
-# An explicit "do nothing" case
+## An explicit "do nothing" case
 
 Sometimes a value is valid and should do nothing, and you want that written down rather than left to the default. `lambda: None` is the idiom:
 
@@ -161,11 +145,9 @@ s.case('', lambda: None)   # empty input: ignore it
 
 It reads as a decision, which is the point. The default stays free to mean "this value was not expected."
 
-
-# Grouped actions with fall-through
+## Grouped actions with fall-through
 
 Fall-through is rare in practice, and when you want it, it is usually to share a tail of work between neighboring cases. Here the "verbose" level does everything "normal" does, plus more:
-
 
 ``` python
 def configure_logging(level):
@@ -182,9 +164,7 @@ print(configure_logging('verbose'))
 print(configure_logging('quiet'))
 ```
 
-
     ['log every request', 'log errors and warnings', 'log errors only']
     ['log errors only']
-
 
 The order of the cases is the order of the chain, so arrange them from "most" to "least". [Fall-through](fall-through.md) explains the rules.

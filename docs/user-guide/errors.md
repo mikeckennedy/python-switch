@@ -2,8 +2,7 @@
 
 A switch statement is a list of claims: these are the keys, these are the actions, this is the fallback. switchlang checks those claims and raises when one is wrong, instead of quietly skipping a case or running the wrong one. This page lists what it checks and when each check runs.
 
-
-# What is checked
+## What is checked
 
 | Situation | Raised | When |
 |----|----|----|
@@ -19,9 +18,7 @@ A switch statement is a list of claims: these are the keys, these are the action
 
 "At registration" means on the `s.case(...)` line itself, inside the block. The exception leaves the block immediately, and no action runs.
 
-
-# Seeing them
-
+## Seeing them
 
 ``` python
 from switchlang import switch, closed_range
@@ -66,7 +63,6 @@ for check in checks:
         print(f'{check.__name__:20} {type(e).__name__}: {e}')
 ```
 
-
     duplicate_key        ValueError: Duplicate case: a
     action_is_none       ValueError: Action for case cannot be None.
     action_not_callable  ValueError: Func must be callable.
@@ -74,8 +70,7 @@ for check in checks:
     nothing_matched      Exception: Value does not match any case and there is no default case: value z
     backwards_range      ValueError: Start must be less than stop.
 
-
-# Why "no match" is an error
+## Why "no match" is an error
 
 A dict lookup with `.get()` returns `None` when the key is missing. An `if / elif` chain with no `else` does nothing. Both are easy to write and easy to not notice. switchlang treats a value that matches nothing, with no default to catch it, as a mistake in the switch, and raises a plain `Exception` naming the value. If silence is what you want, say so:
 
@@ -83,14 +78,12 @@ A dict lookup with `.get()` returns `None` when the key is missing. An `if / eli
 s.default(lambda: None)
 ```
 
-
-# Exceptions inside the block
+## Exceptions inside the block
 
 If your own code raises while the block is open, the switch is abandoned and the exception propagates unchanged. No case action runs, not even one that had already matched. See [How a switch block runs](how-it-works.md#when-the-block-raises).
 
 If a case *action* raises, that happens at block exit, when the action runs. The exception propagates from the end of the `with` statement, and `s.result` is not set.
 
-
-# Why these are errors and not warnings
+## Why these are errors and not warnings
 
 Most of these mistakes have the same shape: code that looks right, imports fine, and does the wrong thing on one input. A duplicated key in an `if / elif` chain is dead code that nothing reports. A function called instead of passed produces a value where an action should be. By raising at the point of registration, switchlang turns each of them into a traceback on the first run of the block, pointing at the line to fix.

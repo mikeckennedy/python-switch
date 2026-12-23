@@ -2,20 +2,28 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.9.38">
+<style>html:not(.theme-loaded){visibility:hidden}html:not(.theme-loaded) body{visibility:hidden;opacity:0}</style>
+<noscript><style>html:not(.theme-loaded),html:not(.theme-loaded) body{visibility:visible!important;opacity:1!important}</style></noscript>
+<meta name="generator" content="quarto-1.11.10">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
+<meta name="description" content="An explicit switch statement for Python, implemented as a context manager.">
 
-<title>switch – switchlang | switchlang</title>
+<title>switch | switchlang</title>
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "SoftwareSourceCode", "name": "switchlang", "description": "Adds switch blocks to the Python language.", "codeRepository": "https://github.com/mikeckennedy/python-switch", "license": "https://opensource.org/licenses/MIT", "url": "https://mkennedy.codes/docs/python-switch", "documentation": "https://mkennedy.codes/docs/python-switch", "programmingLanguage": {"@type": "ComputerLanguage", "name": "Python"}}, {"@context": "https://schema.org", "@type": "WebPage", "name": "switch - switchlang", "isPartOf": {"@type": "WebSite", "name": "switchlang"}, "url": "https://mkennedy.codes/docs/python-switch/reference/switch.html"}]</script>
+<meta property="og:type" content="website">
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
 */
-code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
-div.columns{display: flex; gap: min(4vw, 1.5em);}
-div.column{flex: auto; overflow-x: auto;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
 div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
 ul.task-list{list-style: none;}
 ul.task-list li input[type="checkbox"] {
@@ -70,14 +78,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <meta name="quarto:offset" content="../">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
 <script src="../site_libs/quarto-html/popper.min.js"></script>
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-ad5e7127987c8b4ffd7127f7681b6323.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-80fa9186231ac81bbb96b2930892fdc2.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -107,70 +116,41 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 }</script>
 <script async="" src="https://uma.mkennedy.codes/script.js" data-website-id="fc9b6770-3b44-4073-944e-4a4f0e79f66a"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<script>document.head.appendChild(Object.assign(document.createElement('link'),{rel:'stylesheet',href:(document.querySelector('meta[name="quarto:offset"]')||{content:''}).content+'termshow.css'}));</script>
-<script>document.head.appendChild(Object.assign(document.createElement('link'),{rel:'stylesheet',href:(document.querySelector('meta[name="quarto:offset"]')||{content:''}).content+'gd-lightbox.css'}));</script>
-<script>(function(){var s=document.createElement('script');var m=document.querySelector('meta[name="quarto:offset"]');s.src=(m?m.content:'')+'gd-lightbox.js';s.defer=true;document.head.appendChild(s);})();</script>
-<script>document.head.appendChild(Object.assign(document.createElement('link'),{rel:'stylesheet',href:(document.querySelector('meta[name="quarto:offset"]')||{content:''}).content+'gd-lightbox-compare.css'}));</script>
-<script>(function(){var s=document.createElement('script');var m=document.querySelector('meta[name="quarto:offset"]');s.src=(m?m.content:'')+'gd-lightbox-compare.js';s.defer=true;document.head.appendChild(s);})();</script>
-<script>document.head.appendChild(Object.assign(document.createElement('link'),{rel:'stylesheet',href:(document.querySelector('meta[name="quarto:offset"]')||{content:''}).content+'gd-lightbox-annotate.css'}));</script>
-<script>(function(){var s=document.createElement('script');var m=document.querySelector('meta[name="quarto:offset"]');s.src=(m?m.content:'')+'gd-lightbox-annotate.js';s.defer=true;document.head.appendChild(s);})();</script>
+<link rel="stylesheet" href="../gd-lightbox.css">
+<script defer="" src="../gd-lightbox.js"></script>
+<link rel="stylesheet" href="../gd-lightbox-compare.css">
+<script defer="" src="../gd-lightbox-compare.js"></script>
+<link rel="stylesheet" href="../gd-lightbox-annotate.css">
+<script defer="" src="../gd-lightbox-annotate.js"></script>
+<meta name="gd-wide-layout" data-default="normal" data-min-viewport="1600">
+<style id="gd-wide-layout-vars">:root{--gd-wide-content-scale:1.5;--gd-wide-sidebar-scale:1.2;}</style>
 <script src="../theme-init.js"></script>
+<style>:root{--gd-nav-prefix-api:"API";--gd-nav-prefix-cli:"CLI";--gd-nav-prefix-mcp:"MCP";}</style>
+<link rel="canonical" href="https://mkennedy.codes/docs/python-switch/reference/switch.html">
+<meta property="og:url" content="https://mkennedy.codes/docs/python-switch/reference/switch.html">
+<link rel="alternate" type="text/markdown" href="switch.md">
 
 
-  <link rel="alternate" type="text/markdown" href="switch.md">
-  <link rel="canonical" href="https://mkennedy.codes/docs/python-switch/reference/switch.html">
-  <meta name="description" content="An explicit switch statement for Python, implemented as a context manager.">
-  <script type="application/ld+json">
-[
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareSourceCode",
-    "name": "switchlang",
-    "description": "Adds switch blocks to the Python language.",
-    "codeRepository": "https://github.com/mikeckennedy/python-switch",
-    "license": "https://opensource.org/licenses/MIT",
-    "url": "https://mkennedy.codes/docs/python-switch",
-    "documentation": "https://mkennedy.codes/docs/python-switch",
-    "programmingLanguage": {
-      "@type": "ComputerLanguage",
-      "name": "Python"
-    }
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "WebPage",
-    "name": "switch - switchlang",
-    "isPartOf": {
-      "@type": "WebSite",
-      "name": "switchlang"
-    },
-    "url": "https://mkennedy.codes/docs/python-switch/reference/switch.html"
-  }
-]
-</script>
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="switch – switchlang | switchlang">
-  <meta property="og:description" content="An explicit switch statement for Python, implemented as a context manager.">
-  <meta property="og:url" content="https://mkennedy.codes/docs/python-switch/reference/switch.html">
-  <meta property="og:site_name" content="switchlang">
-  <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="switch – switchlang | switchlang">
-  <meta name="twitter:description" content="An explicit switch statement for Python, implemented as a context manager.">
+<meta property="og:title" content="switch | switchlang">
+<meta property="og:description" content="An explicit switch statement for Python, implemented as a context manager.">
+<meta property="og:site_name" content="switchlang">
+<meta name="twitter:title" content="switch | switchlang">
+<meta name="twitter:description" content="An explicit switch statement for Python, implemented as a context manager.">
+<meta name="twitter:card" content="summary">
 </head>
 
-<body class="gd-ref-sidebar nav-sidebar floating nav-fixed doc-api-page quarto-light">
+<body class="nav-sidebar floating nav-fixed doc-api-page doc-py-api-page quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
-    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
     <a class="navbar-brand" href="../index.html">
     <span class="navbar-title">switchlang <span class="version-badge" title="Released 2026-06-11">v0.1.3</span></span>
     </a>
   </div>
-            <div id="quarto-search" class=""></div>
-          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
   <span class="navbar-toggler-icon"></span>
 </button>
           <div class="collapse navbar-collapse" id="navbarCollapse">
@@ -190,23 +170,23 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </ul>
             <ul class="navbar-nav navbar-nav-scroll ms-auto">
   <li class="nav-item">
-    <span class="nav-link">
-<div id="github-widget" data-owner="mikeckennedy" data-repo="python-switch" data-stars="250" data-forks="21"></div>
-    </span>
+    <a class="nav-link" href="https://github.com/mikeckennedy/python-switch"> 
+<span class="menu-text"><span id="repository-widget" data-provider="github" data-label="GitHub" data-url="https://github.com/mikeckennedy/python-switch" data-issues-url="https://github.com/mikeckennedy/python-switch/issues" data-requests-url="https://github.com/mikeckennedy/python-switch/pulls" data-releases-url="https://github.com/mikeckennedy/python-switch/releases" data-fork-url="https://github.com/mikeckennedy/python-switch/fork" data-public-api="https://api.github.com/repos/mikeckennedy/python-switch" data-stars="250" data-forks="21"></span></span></a>
   </li>  
 </ul>
           </div> <!-- /navcollapse -->
             <div class="quarto-navbar-tools">
 </div>
+            <div id="quarto-search" class="" title="Search"></div>
       </div> <!-- /container-fluid -->
     </nav>
-  <nav class="quarto-secondary-nav">
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
     <div class="container-fluid d-flex">
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <h1 class="quarto-secondary-nav-title no-breadcrumbs gd-ref-title"><span class="gd-ref-title-prefix">API</span><span class="gd-ref-title-sep">/</span><span class="gd-ref-title-name">result</span></h1>
-        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        <h1 class="quarto-secondary-nav-title no-breadcrumbs"><span class="doc-object-name doc-class doc-label doc-label-class">switch</span></h1>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
     </div>
   </nav>
@@ -214,53 +194,26 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <!-- content -->
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
 <!-- sidebar -->
-  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Section">
     <div class="sidebar-menu-container"> 
     <ul class="list-unstyled mt-1">
         <li class="sidebar-item">
-  <div class="sidebar-item-container" style="padding-bottom: 0.5rem; padding-top: 0.25rem;"> 
-  <a href="../reference/index.html" style="font-family: &quot;Open Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, &quot;Helvetica Neue&quot;, Arial, sans-serif;" class="sidebar-item-text sidebar-link">
+  <div class="sidebar-item-container"> 
+  <a href="../reference/index.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">API Index</span></a>
   </div>
 </li>
-        <li class="sidebar-item sidebar-item-section">
-      <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start">
- <span class="menu-text">The switch block</span></a>
-</div>
-      <ul id="quarto-sidebar-section-1" class="list-unstyled sidebar-section depth1 show">  
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../reference/switch.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text">switch</span></a>
-  </div>
-</li>
-      </ul>
-  </li>
-        <li class="sidebar-item sidebar-item-section">
-      <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start">
- <span class="menu-text">Range helpers</span></a>
-</div>
-      <ul id="quarto-sidebar-section-2" class="list-unstyled sidebar-section depth1 show">  
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../reference/closed_range.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">closed_range</span></a>
-  </div>
-</li>
-      </ul>
-  </li>
     </ul>
     </div>
+<script src="gd-sidebar-reference.js" data-page="reference/switch.html"></script>
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
     <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
-        <nav id="TOC" role="doc-toc" class="toc-active">
-    <h3 id="toc-title">On this page</h3>
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
    
-  <ul class="collapse">
+  <ul>
   <li><a href="#attributes" id="toc-attributes" class="nav-link active" data-scroll-target="#attributes">Attributes</a>
   <ul class="collapse">
   <li><a href="#result" id="toc-result" class="nav-link" data-scroll-target="#result"><span class="doc-object-name doc-attribute doc-label doc-label-property">result</span></a></li>
@@ -277,11 +230,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </nav>
     </div>
 <!-- main -->
-<main class="content" id="quarto-document-content">
+<main class="content" id="quarto-document-content" tabindex="-1">
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h2 class="title" style="font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace; font-size: 1.25rem;"><span class="doc-object-name doc-class doc-label doc-label-class">switch</span></h2>
+<h1 class="title d-none d-lg-block"><span class="doc-object-name doc-class doc-label doc-label-class">switch</span></h1>
 </div>
 
 
@@ -298,6 +251,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
+<div id="switchlang.switch">
+
+</div>
 <div class="doc-subject">
 <p>An explicit switch statement for Python, implemented as a context manager.</p>
 </div>
@@ -305,40 +261,34 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>Usage</p>
 <p><a href="https://github.com/mikeckennedy/python-switch/blob/master/switchlang/__switchlang_impl.py#L9-L175" target="_blank" rel="noopener">Source</a></p>
 </div>
-<div class="doc-signature doc-Kind.CLASS">
-<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="sig-name">switch</span>(<span class="va">value</span>)</span></code></pre></div>
+<div class="doc-signature doc-class">
+<div class="sourceCode" id="cb1"><pre class="sourceCode pythonsignature"><code class="sourceCode pythonsignature"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">switch</span>(<span class="va">value</span>)</span></code></pre></div>
 </div>
 <div class="doc-text">
-<p>Use it in a <code>with</code> block: register cases with <a href="switch.html#switchlang.switch.case" class="gdls-link gdls-code">case()</a> and <a href="switch.html#switchlang.switch.default" class="gdls-link gdls-code">default()</a>, then read the matched case’s return value from <a href="switch.html#switchlang.switch.result" class="gdls-link gdls-code">result</a>.</p>
+<p>Use it in a <code>with</code> block: register cases with <a href="../reference/switch.html#switchlang.switch.case" class="gdls-link gdls-code">case()</a> and <a href="../reference/switch.html#switchlang.switch.default" class="gdls-link gdls-code">default()</a>, then read the matched case’s return value from <a href="../reference/switch.html#switchlang.switch.result" class="gdls-link gdls-code">result</a>.</p>
 <p>See https://github.com/mikeckennedy/python-switch for full details. Copyright Michael Kennedy (https://mkennedy.codes) License: MIT</p>
 </div>
 <section id="attributes" class="level2 doc-attributes">
-<h2 class="doc-attributes">Attributes</h2>
-<table class="gd-summary-table">
+<h2 class="doc-attributes anchored" data-anchor-id="attributes">Attributes</h2>
+<table class="gd-summary-table caption-top table">
 <thead>
-<tr>
-<th>
-Name
-</th>
-<th>
-Description
-</th>
+<tr class="header">
+<th>Name</th>
+<th>Description</th>
 </tr>
 </thead>
 <tbody>
-<tr>
-<td>
-<a href="#result" class="doc-attribute doc-label doc-label-property">result</a>
-</td>
-<td>
-The value returned by the function of the matched case.
-</td>
+<tr class="odd">
+<td><a href="#switchlang.switch.result" class="doc-attribute doc-label doc-label-property">result</a></td>
+<td>The value returned by the function of the matched case.</td>
 </tr>
 </tbody>
 </table>
-<hr style="border: none; border-top: 2px solid #c5c8cd; margin: 1.5rem 0 1rem 0;">
+<div id="switchlang.switch.result">
+
+</div>
 <section id="result" class="level3">
-<h4 class="anchored" data-anchor-id="result"><span class="doc-object-name doc-attribute doc-label doc-label-property">result</span></h4>
+<h3 class="anchored" data-anchor-id="result"><span class="doc-object-name doc-attribute doc-label doc-label-property">result</span></h3>
 <div class="doc-subject">
 <p>The value returned by the function of the matched case.</p>
 </div>
@@ -346,7 +296,7 @@ The value returned by the function of the matched case.
 <p><code><span class="doc-parameter-name">result</span><span class="doc-parameter-annotation-sep">:</span> <span class="doc-parameter-annotation">Any</span></code></p>
 </div>
 <div class="doc-text">
-<p>When cases fall through, <a href="switch.html#switchlang.switch.result" class="gdls-link gdls-code">result</a> is the return value of the last function executed.</p>
+<p>When cases fall through, <a href="../reference/switch.html#switchlang.switch.result" class="gdls-link gdls-code">result</a> is the return value of the last function executed.</p>
 <pre><code>    value = 4
     with switch(value) as s:
         s.case(closed_range(1, 5), lambda: "1-to-5")
@@ -355,7 +305,7 @@ The value returned by the function of the matched case.
     res = s.result  # res == '1-to-5'</code></pre>
 </div>
 <section id="raises" class="level4 doc-raises">
-<h5 class="doc-raises anchored" data-anchor-id="raises">Raises</h5>
+<h4 class="doc-raises anchored" data-anchor-id="raises">Raises</h4>
 <div class="doc-definition-items">
 <dl>
 <dt><code> <span class="doc-parameter-annotation">Exception</span></code></dt>
@@ -368,64 +318,42 @@ If accessed before the switch block has exited and computed a result.
 </section>
 </section>
 <section id="methods" class="level2 doc-methods">
-<h2 class="doc-methods">Methods</h2>
-<table class="gd-summary-table">
+<h2 class="doc-methods anchored" data-anchor-id="methods">Methods</h2>
+<table class="gd-summary-table caption-top table">
 <thead>
-<tr>
-<th>
-Name
-</th>
-<th>
-Description
-</th>
+<tr class="header">
+<th>Name</th>
+<th>Description</th>
 </tr>
 </thead>
 <tbody>
-<tr>
-<td>
-<a href="#__enter__" class="doc-function doc-label doc-label-method">__enter__()</a>
-</td>
-<td>
-Enter the switch block.
-</td>
+<tr class="odd">
+<td><a href="#switchlang.switch.__enter__" class="doc-function doc-label doc-label-method">__enter__()</a></td>
+<td>Enter the switch block.</td>
 </tr>
-<tr>
-<td>
-<a href="#__exit__" class="doc-function doc-label doc-label-method">__exit__()</a>
-</td>
-<td>
-Run the matched case (and any fall-through cases) as the block exits.
-</td>
+<tr class="even">
+<td><a href="#switchlang.switch.__exit__" class="doc-function doc-label doc-label-method">__exit__()</a></td>
+<td>Run the matched case (and any fall-through cases) as the block exits.</td>
 </tr>
-<tr>
-<td>
-<a href="#__init__" class="doc-function doc-label doc-label-method">__init__()</a>
-</td>
-<td>
-Create a new switch block that tests cases against <code>value</code>.
-</td>
+<tr class="odd">
+<td><a href="#switchlang.switch.__init__" class="doc-function doc-label doc-label-method">__init__()</a></td>
+<td>Create a new switch block that tests cases against <code>value</code>.</td>
 </tr>
-<tr>
-<td>
-<a href="#case" class="doc-function doc-label doc-label-method">case()</a>
-</td>
-<td>
-Register a case for the switch block:
-</td>
+<tr class="even">
+<td><a href="#switchlang.switch.case" class="doc-function doc-label doc-label-method">case()</a></td>
+<td>Register a case for the switch block:</td>
 </tr>
-<tr>
-<td>
-<a href="#default" class="doc-function doc-label doc-label-method">default()</a>
-</td>
-<td>
-Register the default case: the action to run when no other case matches.
-</td>
+<tr class="odd">
+<td><a href="#switchlang.switch.default" class="doc-function doc-label doc-label-method">default()</a></td>
+<td>Register the default case: the action to run when no other case matches.</td>
 </tr>
 </tbody>
 </table>
-<hr style="border: none; border-top: 2px solid #c5c8cd; margin: 1.5rem 0 1rem 0;">
+<div id="switchlang.switch.__enter__">
+
+</div>
 <section id="enter__" class="level3">
-<h4 class="anchored" data-anchor-id="enter__"><span class="doc-object-name doc-function doc-label doc-label-method">__enter__()</span></h4>
+<h3 class="anchored" data-anchor-id="enter__"><span class="doc-object-name doc-function doc-label doc-label-method">__enter__()</span></h3>
 <div class="doc-subject">
 <p>Enter the switch block.</p>
 </div>
@@ -433,11 +361,11 @@ Register the default case: the action to run when no other case matches.
 <p>Usage</p>
 <p><a href="https://github.com/mikeckennedy/python-switch/blob/master/switchlang/__switchlang_impl.py#L119-L125" target="_blank" rel="noopener">Source</a></p>
 </div>
-<div class="doc-signature doc-Kind.FUNCTION">
-<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">__enter__</span>()</span></code></pre></div>
+<div class="doc-signature doc-function">
+<div class="sourceCode" id="cb3"><pre class="sourceCode pythonsignature"><code class="sourceCode pythonsignature"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">__enter__</span>()</span></code></pre></div>
 </div>
 <section id="returns" class="level4 doc-returns">
-<h5 class="doc-returns anchored" data-anchor-id="returns">Returns</h5>
+<h4 class="doc-returns anchored" data-anchor-id="returns">Returns</h4>
 <div class="doc-definition-items">
 <dl>
 <dt><code> <span class="doc-parameter-annotation">switch</span></code></dt>
@@ -446,11 +374,13 @@ The switch instance itself (bind it with <code>as s</code> to register cases).
 </dd>
 </dl>
 </div>
+<div id="switchlang.switch.__exit__">
+
+</div>
 </section>
 </section>
-<hr style="border: none; border-top: 2px dotted #b0b4ba; margin: 1.5rem 0 1rem 0;">
 <section id="exit__" class="level3">
-<h4 class="anchored" data-anchor-id="exit__"><span class="doc-object-name doc-function doc-label doc-label-method">__exit__()</span></h4>
+<h3 class="anchored" data-anchor-id="exit__"><span class="doc-object-name doc-function doc-label doc-label-method">__exit__()</span></h3>
 <div class="doc-subject">
 <p>Run the matched case (and any fall-through cases) as the block exits.</p>
 </div>
@@ -458,11 +388,15 @@ The switch instance itself (bind it with <code>as s</code> to register cases).
 <p>Usage</p>
 <p><a href="https://github.com/mikeckennedy/python-switch/blob/master/switchlang/__switchlang_impl.py#L127-L148" target="_blank" rel="noopener">Source</a></p>
 </div>
-<div class="doc-signature doc-Kind.FUNCTION">
-<div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">__exit__</span>(exc_type, exc_val, exc_tb)</span></code></pre></div>
+<div class="doc-signature doc-function">
+<div class="sourceCode" id="cb4"><pre class="sourceCode pythonsignature"><code class="sourceCode pythonsignature"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">__exit__</span>(</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    <span class="va">exc_type</span>,</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    <span class="va">exc_val</span>,</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="va">exc_tb</span>,</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
 </div>
 <section id="raises-1" class="level4 doc-raises">
-<h5 class="doc-raises anchored" data-anchor-id="raises-1">Raises</h5>
+<h4 class="doc-raises anchored" data-anchor-id="raises-1">Raises</h4>
 <div class="doc-definition-items">
 <dl>
 <dt><code> <span class="doc-parameter-annotation">Exception</span></code></dt>
@@ -471,11 +405,13 @@ If no case matched the value and no default case was registered.
 </dd>
 </dl>
 </div>
+<div id="switchlang.switch.__init__">
+
+</div>
 </section>
 </section>
-<hr style="border: none; border-top: 2px dotted #b0b4ba; margin: 1.5rem 0 1rem 0;">
 <section id="init__" class="level3">
-<h4 class="anchored" data-anchor-id="init__"><span class="doc-object-name doc-function doc-label doc-label-method">__init__()</span></h4>
+<h3 class="anchored" data-anchor-id="init__"><span class="doc-object-name doc-function doc-label doc-label-method">__init__()</span></h3>
 <div class="doc-subject">
 <p>Create a new switch block that tests cases against <code>value</code>.</p>
 </div>
@@ -483,11 +419,11 @@ If no case matched the value and no default case was registered.
 <p>Usage</p>
 <p><a href="https://github.com/mikeckennedy/python-switch/blob/master/switchlang/__switchlang_impl.py#L24-L35" target="_blank" rel="noopener">Source</a></p>
 </div>
-<div class="doc-signature doc-Kind.FUNCTION">
-<div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">__init__</span>(value)</span></code></pre></div>
+<div class="doc-signature doc-function">
+<div class="sourceCode" id="cb5"><pre class="sourceCode pythonsignature"><code class="sourceCode pythonsignature"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">__init__</span>(<span class="va">value</span>)</span></code></pre></div>
 </div>
 <section id="parameters" class="level4 doc-parameters">
-<h5 class="doc-parameters anchored" data-anchor-id="parameters">Parameters</h5>
+<h4 class="doc-parameters anchored" data-anchor-id="parameters">Parameters</h4>
 <div class="doc-definition-items">
 <dl>
 <dt><code><span class="doc-parameter-name">value</span><span class="doc-parameter-annotation-sep">:</span> <span class="doc-parameter-annotation">Any</span></code></dt>
@@ -496,11 +432,13 @@ The value each case key is compared against.
 </dd>
 </dl>
 </div>
+<div id="switchlang.switch.case">
+
+</div>
 </section>
 </section>
-<hr style="border: none; border-top: 2px dotted #b0b4ba; margin: 1.5rem 0 1rem 0;">
 <section id="case" class="level3">
-<h4 class="anchored" data-anchor-id="case"><span class="doc-object-name doc-function doc-label doc-label-method">case()</span></h4>
+<h3 class="anchored" data-anchor-id="case"><span class="doc-object-name doc-function doc-label doc-label-method">case()</span></h3>
 <div class="doc-subject">
 <p>Register a case for the switch block:</p>
 </div>
@@ -508,8 +446,12 @@ The value each case key is compared against.
 <p>Usage</p>
 <p><a href="https://github.com/mikeckennedy/python-switch/blob/master/switchlang/__switchlang_impl.py#L57-L117" target="_blank" rel="noopener">Source</a></p>
 </div>
-<div class="doc-signature doc-Kind.FUNCTION">
-<div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>case(key, func, fallthrough<span class="op">=</span><span class="va">False</span>)</span></code></pre></div>
+<div class="doc-signature doc-function">
+<div class="sourceCode" id="cb6"><pre class="sourceCode pythonsignature"><code class="sourceCode pythonsignature"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">case</span>(</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    <span class="va">key</span>,</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="va">func</span>,</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="va">fallthrough</span><span class="op">=</span><span class="bn">False</span>,</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
 </div>
 <div class="doc-text">
 <pre><code>    with switch(val) as s:
@@ -518,7 +460,7 @@ The value each case key is compared against.
        s.default(function)</code></pre>
 </div>
 <section id="parameters-1" class="level4 doc-parameters">
-<h5 class="doc-parameters anchored" data-anchor-id="parameters-1">Parameters</h5>
+<h4 class="doc-parameters anchored" data-anchor-id="parameters-1">Parameters</h4>
 <div class="doc-definition-items">
 <dl>
 <dt><code><span class="doc-parameter-name">key</span><span class="doc-parameter-annotation-sep">:</span> <span class="doc-parameter-annotation">Any</span></code></dt>
@@ -537,7 +479,7 @@ Optionally fall through to the subsequent case (defaults to False). <code>None</
 </div>
 </section>
 <section id="returns-1" class="level4 doc-returns">
-<h5 class="doc-returns anchored" data-anchor-id="returns-1">Returns</h5>
+<h4 class="doc-returns anchored" data-anchor-id="returns-1">Returns</h4>
 <div class="doc-definition-items">
 <dl>
 <dt><code> <span class="doc-parameter-annotation">bool</span></code></dt>
@@ -548,7 +490,7 @@ True if this case (or any item of a list or range key) matched the switch value,
 </div>
 </section>
 <section id="raises-2" class="level4 doc-raises">
-<h5 class="doc-raises anchored" data-anchor-id="raises-2">Raises</h5>
+<h4 class="doc-raises anchored" data-anchor-id="raises-2">Raises</h4>
 <div class="doc-definition-items">
 <dl>
 <dt><code> <span class="doc-parameter-annotation">ValueError</span></code></dt>
@@ -557,11 +499,13 @@ If the key is a duplicate, the key is an empty collection, or func is not callab
 </dd>
 </dl>
 </div>
+<div id="switchlang.switch.default">
+
+</div>
 </section>
 </section>
-<hr style="border: none; border-top: 2px dotted #b0b4ba; margin: 1.5rem 0 1rem 0;">
 <section id="default" class="level3">
-<h4 class="anchored" data-anchor-id="default"><span class="doc-object-name doc-function doc-label doc-label-method">default()</span></h4>
+<h3 class="anchored" data-anchor-id="default"><span class="doc-object-name doc-function doc-label doc-label-method">default()</span></h3>
 <div class="doc-subject">
 <p>Register the default case: the action to run when no other case matches.</p>
 </div>
@@ -569,18 +513,18 @@ If the key is a duplicate, the key is an empty collection, or func is not callab
 <p>Usage</p>
 <p><a href="https://github.com/mikeckennedy/python-switch/blob/master/switchlang/__switchlang_impl.py#L37-L55" target="_blank" rel="noopener">Source</a></p>
 </div>
-<div class="doc-signature doc-Kind.FUNCTION">
-<div class="sourceCode" id="cb8"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>default(func)</span></code></pre></div>
+<div class="doc-signature doc-function">
+<div class="sourceCode" id="cb8"><pre class="sourceCode pythonsignature"><code class="sourceCode pythonsignature"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">default</span>(<span class="va">func</span>)</span></code></pre></div>
 </div>
 <div class="doc-text">
-<p>Use it as the optional final statement in the switch block. Note that the ordering is not enforced: if <a href="switch.html#switchlang.switch.default" class="gdls-link gdls-code">default()</a> is registered before a case that also matches, both will run. Always register it last.</p>
+<p>Use it as the optional final statement in the switch block. Note that the ordering is not enforced: if <a href="../reference/switch.html#switchlang.switch.default" class="gdls-link gdls-code">default()</a> is registered before a case that also matches, both will run. Always register it last.</p>
 <pre><code>    with switch(val) as s:
        s.case(...)
        s.case(...)
        s.default(function)</code></pre>
 </div>
 <section id="parameters-2" class="level4 doc-parameters">
-<h5 class="doc-parameters anchored" data-anchor-id="parameters-2">Parameters</h5>
+<h4 class="doc-parameters anchored" data-anchor-id="parameters-2">Parameters</h4>
 <div class="doc-definition-items">
 <dl>
 <dt><code><span class="doc-parameter-name">func</span><span class="doc-parameter-annotation-sep">:</span> <span class="doc-parameter-annotation">Callable[[], Any]</span></code></dt>
@@ -591,7 +535,7 @@ Any callable taking no parameters, executed if no other case matched.
 </div>
 </section>
 <section id="returns-2" class="level4 doc-returns">
-<h5 class="doc-returns anchored" data-anchor-id="returns-2">Returns</h5>
+<h4 class="doc-returns anchored" data-anchor-id="returns-2">Returns</h4>
 <div class="doc-definition-items">
 <dl>
 <dt><code> <span class="doc-parameter-annotation">None</span></code></dt>
@@ -606,9 +550,7 @@ None
 </section>
 </section>
 
-</main>
-<hr style="padding: 0; margin: 0;">
- <!-- /main -->
+</main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";
@@ -625,7 +567,8 @@ None
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
       // Inspect non-navigation links and adorn them if external
-     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
       for (var i=0; i<links.length; i++) {
         const link = links[i];
         if (!isInternal(link.href)) {
@@ -634,8 +577,69 @@ None
           if (link.dataset.originalHref !== undefined) {
             link.href = link.dataset.originalHref;
           }
+          if (!link.classList.contains('no-external-icon')) {
+          }
         }
       }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
     function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
       const config = {
         allowHTML: true,
@@ -649,6 +653,7 @@ None
         interactiveBorder: 10,
         theme: 'quarto',
         placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
       };
       if (contentFn) {
         config.content = contentFn;
@@ -811,44 +816,54 @@ None
           const lineIds = lines.map((line) => {
             return targetCell + "-" + line;
           })
-          let top = null;
-          let height = null;
-          let parent = null;
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
           if (lineIds.length > 0) {
-              //compute the position of the single el (top and bottom and make a div)
-              const el = window.document.getElementById(lineIds[0]);
-              top = el.offsetTop;
-              height = el.offsetHeight;
-              parent = el.parentElement.parentElement;
-            if (lineIds.length > 1) {
-              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
-              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
-              height = bottom - top;
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
             }
-            if (top !== null && height !== null && parent !== null) {
-              // cook up a div (if necessary) and position it 
-              let div = window.document.getElementById("code-annotation-line-highlight");
-              if (div === null) {
-                div = window.document.createElement("div");
-                div.setAttribute("id", "code-annotation-line-highlight");
-                div.style.position = 'absolute';
-                parent.appendChild(div);
-              }
-              div.style.top = top - 2 + "px";
-              div.style.height = height + 4 + "px";
-              div.style.left = 0;
-              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
-              if (gutterDiv === null) {
-                gutterDiv = window.document.createElement("div");
-                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
-                gutterDiv.style.position = 'absolute';
-                const codeCell = window.document.getElementById(targetCell);
-                const gutter = codeCell.querySelector('.code-annotation-gutter');
-                gutter.appendChild(gutterDiv);
-              }
-              gutterDiv.style.top = top - 2 + "px";
-              gutterDiv.style.height = height + 4 + "px";
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
             }
+            placeBand(gutterDiv, el, lastEl);
             selectedAnnoteEl = annoteEl;
           }
         };
@@ -947,31 +962,42 @@ None
     }
   });
   </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
 </div> <!-- /content -->
 <footer class="footer">
   <div class="nav-footer">
-<div class="nav-footer-center">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
 <p>Developed by <a href="https://mkennedy.codes"><strong>Michael&nbsp;Kennedy</strong></a>.<br>Site created with <strong>Great&nbsp;Docs</strong>.</p>
 </div>
-</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
 </footer>
-<script src="../github-widget.js"></script>
+<script src="../repository-widget.js"></script>
 <script src="../copy-page.js"></script>
 <script src="../sidebar-wrap.js"></script>
-<script>(function(){var s=document.createElement('script');var m=document.querySelector('meta[name="quarto:offset"]');s.src=(m?m.content:'')+'sidebar-float.js';document.body.appendChild(s);})();</script>
+<script src="../sidebar-float.js"></script>
+<script src="../sticky-sidebars.js"></script>
 <script src="../sidebar-filter.js"></script>
 <script src="../dark-mode-toggle.js"></script>
 <script src="../back-to-top.js"></script>
-<script>(function(){var s=document.createElement('script');var m=document.querySelector('meta[name="quarto:offset"]');s.src=(m?m.content:'')+'on-this-page.js';document.body.appendChild(s);})();</script>
+<script src="../on-this-page.js"></script>
+<script src="../wide-layout.js"></script>
 <script src="../keyboard-nav.js"></script>
 <script src="../copy-code.js"></script>
+<script src="../heading-anchors.js"></script>
 <script src="../details.js"></script>
 <script src="../mermaid-renderer.js"></script>
 <script src="../tooltips.js"></script>
-<script>(function(){var s=document.createElement('script');var m=document.querySelector('meta[name="quarto:offset"]');s.src=(m?m.content:'')+'color-swatch.js';document.body.appendChild(s);})();</script>
+<script src="../color-swatch.js"></script>
 <script src="../responsive-tables.js"></script>
-<script>(function(){var s=document.createElement('script');var m=document.querySelector('meta[name="quarto:offset"]');s.src=(m?m.content:'')+'video-embed.js';document.body.appendChild(s);})();</script>
-<script>(function(){var s=document.createElement('script');var m=document.querySelector('meta[name="quarto:offset"]');s.src=(m?m.content:'')+'termshow.js';document.body.appendChild(s);})();</script>
+<script src="../video-embed.js"></script>
 <script src="../navbar-widgets.js"></script>
 
 

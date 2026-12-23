@@ -9,9 +9,11 @@ The context manager that gives Python an explicit switch statement. Use it in a 
 
 
 
-switch(value: 'Any') -> 'None'
+switch(value: Any)
 
 An explicit switch statement for Python, implemented as a context manager.
+
+::: {.doc-text}
 
 Use it in a `with` block: register cases with `case()` and `default()`,
 then read the matched case's return value from `result`.
@@ -19,6 +21,151 @@ then read the matched case's return value from `result`.
 See https://github.com/mikeckennedy/python-switch for full details.
 Copyright Michael Kennedy (https://mkennedy.codes)
 License: MIT
+:::
+
+__enter__(self) -> switch
+
+Enter the switch block.
+
+## Returns {.doc-returns}
+
+::: {.doc-definition-items}
+<code> [switch]{.doc-parameter-annotation}</code>
+
+:   The switch instance itself (bind it with `as s` to register cases).
+:::
+
+__exit__(self, exc_type: type[BaseException] | None, exc_val: BaseException | None, exc_tb: TracebackType | None) -> None
+
+Run the matched case (and any fall-through cases) as the block exits.
+
+## Raises {.doc-raises}
+
+::: {.doc-definition-items}
+<code> [Exception]{.doc-parameter-annotation}</code>
+
+:   If no case matched the value and no default case was registered.
+:::
+
+__init__(self, value: Any) -> None
+
+Create a new switch block that tests cases against `value`.
+
+## Parameters {.doc-parameters}
+
+::: {.doc-definition-items}
+<code>[value]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Any]{.doc-parameter-annotation}</code>
+
+:   The value each case key is compared against.
+:::
+
+case(self, key: Any, func: Callable[[], Any], fallthrough: bool | None = False) -> bool
+
+Register a case for the switch block:
+
+::: {.doc-text}
+
+```
+    with switch(val) as s:
+       s.case('a', function)
+       s.case('b', function, fallthrough=True)
+       s.default(function)
+```
+:::
+
+## Parameters {.doc-parameters}
+
+::: {.doc-definition-items}
+<code>[key]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Any]{.doc-parameter-annotation}</code>
+
+:   Key for the case test. If this is a list or range, each item is added as a case for `func`.
+
+<code>[func]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Callable[[], Any]]{.doc-parameter-annotation}</code>
+
+:   Any callable taking no parameters, executed if this case matches.
+
+<code>[fallthrough]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [bool | None]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [[False]{.va}]{.doc-parameter-default}</code>
+
+:   Optionally fall through to the subsequent case (defaults to False).
+    `None` is reserved for internal use and leaves the fall-through state unchanged.
+:::
+
+## Returns {.doc-returns}
+
+::: {.doc-definition-items}
+<code> [bool]{.doc-parameter-annotation}</code>
+
+:   True if this case (or any item of a list or range key) matched the switch value, otherwise False.
+:::
+
+## Raises {.doc-raises}
+
+::: {.doc-definition-items}
+<code> [ValueError]{.doc-parameter-annotation}</code>
+
+:   If the key is a duplicate, the key is an empty collection, or func is not callable.
+:::
+
+default(self, func: Callable[[], Any]) -> None
+
+Register the default case: the action to run when no other case matches.
+
+::: {.doc-text}
+
+Use it as the optional final statement in the switch block. Note that
+the ordering is not enforced: if `default()` is registered before a case
+that also matches, both will run. Always register it last.
+
+```
+    with switch(val) as s:
+       s.case(...)
+       s.case(...)
+       s.default(function)
+```
+:::
+
+## Parameters {.doc-parameters}
+
+::: {.doc-definition-items}
+<code>[func]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Callable[[], Any]]{.doc-parameter-annotation}</code>
+
+:   Any callable taking no parameters, executed if no other case matched.
+:::
+
+## Returns {.doc-returns}
+
+::: {.doc-definition-items}
+<code> [None]{.doc-parameter-annotation}</code>
+
+:   None
+:::
+
+result: Any
+
+The value returned by the function of the matched case.
+
+::: {.doc-text}
+
+When cases fall through, `result` is the return value of the last
+function executed.
+
+```
+    value = 4
+    with switch(value) as s:
+        s.case(closed_range(1, 5), lambda: "1-to-5")
+        # ...
+
+    res = s.result  # res == '1-to-5'
+```
+:::
+
+## Raises {.doc-raises}
+
+::: {.doc-definition-items}
+<code> [Exception]{.doc-parameter-annotation}</code>
+
+:   If accessed before the switch block has exited and computed a result.
+:::
 
 
 ## Range helpers
@@ -27,9 +174,11 @@ Helpers for mapping ranges of values to a single case.
 
 
 
-closed_range(start: 'int', stop: 'int', step: 'int' = 1) -> 'range'
+closed_range(start: int, stop: int, step: int = 1) -> range
 
 Create a closed range for a case: both `start` and `stop` are included.
+
+::: {.doc-text}
 
 With the default step of 1, `closed_range(1, 5)` covers 1, 2, 3, 4, 5 —
 unlike `range(1, 5)`, the upper bound is part of the range. With a larger
@@ -43,12 +192,40 @@ as in `closed_range(1, 7, 2)` -> 1, 3, 5, 7.
         s.case(closed_range(6, 7), lambda: "6-or-7")
         s.default(lambda: 'default')
 ```
+:::
 
-:param start: The inclusive lower bound of the range.
-:param stop: The inclusive upper bound of the range.
-:param step: The step size between elements; must be 1 or greater (defaults to 1).
-:return: A range object with a closed (inclusive) upper bound.
-:raises ValueError: If start is not less than stop, or step is less than 1.
+## Parameters {.doc-parameters}
+
+::: {.doc-definition-items}
+<code>[start]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [int]{.doc-parameter-annotation}</code>
+
+:   The inclusive lower bound of the range.
+
+<code>[stop]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [int]{.doc-parameter-annotation}</code>
+
+:   The inclusive upper bound of the range.
+
+<code>[step]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [int]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [[1]{.dv}]{.doc-parameter-default}</code>
+
+:   The step size between elements; must be 1 or greater (defaults to 1).
+:::
+
+## Returns {.doc-returns}
+
+::: {.doc-definition-items}
+<code> [range]{.doc-parameter-annotation}</code>
+
+:   A range object with a closed (inclusive) upper bound.
+:::
+
+## Raises {.doc-raises}
+
+::: {.doc-definition-items}
+<code> [ValueError]{.doc-parameter-annotation}</code>
+
+:   If start is not less than stop, or step is less than 1.
+:::
+
 
 
 ----------------------------------------------------------------------

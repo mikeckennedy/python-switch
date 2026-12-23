@@ -2,8 +2,7 @@
 
 This page installs switchlang, writes a first switch block, and explains the one idea you need in order to use it well: the cases run when the block *ends*, not when you write them.
 
-
-# Install
+## Install
 
 ``` bash
 pip install switchlang
@@ -13,9 +12,7 @@ uv add switchlang
 
 switchlang supports Python 3.9 and newer. It is about 200 lines of code with no runtime dependencies, and it ships type hints (a `py.typed` marker), so your editor and type checker know what `s.case` and `s.result` are.
 
-
-# Your first switch
-
+## Your first switch
 
 ``` python
 from switchlang import switch
@@ -43,9 +40,7 @@ with switch(command) as s:
 print(s.result)
 ```
 
-
     Hello!
-
 
 Reading top to bottom:
 
@@ -56,11 +51,9 @@ Reading top to bottom:
 
 That last point is the whole design. A `with` statement has a well-defined end, and switchlang uses that moment to execute whatever matched. [How a switch block runs](how-it-works.md) goes through it step by step.
 
-
-# Pass arguments with a lambda
+## Pass arguments with a lambda
 
 Case functions take no arguments. When the action needs some, wrap the call in a lambda:
-
 
 ``` python
 def set_volume(level):
@@ -77,12 +70,9 @@ with switch('v') as s:
 print(s.result)
 ```
 
-
     volume set to 7
 
-
 Without the lambda, `s.case('v', set_volume(level))` would call `set_volume` immediately and hand its return value, a string, to [case()](../reference/switch.md#switchlang.switch.case) as the action. switchlang refuses that at once rather than failing later:
-
 
 ``` python
 try:
@@ -92,14 +82,11 @@ except ValueError as e:
     print(e)
 ```
 
-
     Func must be callable.
 
-
-# Several keys, one action
+## Several keys, one action
 
 A list or a range as the key registers one case per item, all pointing at the same function. [closed_range](../reference/closed_range.md#switchlang.closed_range) is a range that includes both ends:
-
 
 ``` python
 from switchlang import closed_range
@@ -117,14 +104,11 @@ def grade(score):
 print([grade(n) for n in (95, 83, 71, 40)])
 ```
 
-
     ['A', 'B', 'C', 'needs work']
-
 
 Wrapping the block in a function that returns `s.result`, as `grade()` does, is the most common way to use switchlang. [Keys and matching](keys-and-matching.md) covers lists, ranges and what makes a valid key.
 
-
-# Next steps
+## Next steps
 
 - [How a switch block runs](how-it-works.md): the execution model, and what happens when something goes wrong inside the block.
 - [Fall-through](fall-through.md): run the next case too, on purpose.

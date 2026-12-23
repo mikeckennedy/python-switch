@@ -5,7 +5,7 @@ Run automatically by scripts/build_docs.py; can also be run by hand:
 
     uv run python scripts/postprocess_site.py [site_dir]   # default: repo-root docs/
 
-Two fix-ups for Great Docs 0.17.0 gaps:
+Two fix-ups for Great Docs gaps (both still needed on 0.18.0):
 
 1. Version badge (below).
 2. llms.txt lists only the API reference because Great Docs writes it before the User Guide is
@@ -41,7 +41,7 @@ import tomllib
 REPO_ROOT = Path(__file__).resolve().parent.parent
 PYPROJECT = REPO_ROOT / 'pyproject.toml'
 CHANGELOG = REPO_ROOT / 'CHANGELOG.md'
-GREAT_DOCS_YML = REPO_ROOT / 'great-docs.yml'
+GREAT_DOCS_YML = REPO_ROOT / 'docs-source' / 'great-docs.yml'
 DEFAULT_SITE = REPO_ROOT / 'docs'
 
 # The badge Great Docs' post-render injects into <span class="navbar-title">.
@@ -120,7 +120,7 @@ def _page_title(md_file: Path, fallback: str) -> str:
 def append_llms_user_guide(site_dir: Path) -> bool:
     """Append the User Guide pages (and skill/full-context links) to llms.txt.
 
-    Great Docs (0.17.0) writes llms.txt before it wires the User Guide into the site, so the
+    Great Docs (0.18.0) writes llms.txt before it wires the User Guide into the site, so the
     file lists only the API reference even though llms-full.txt contains the guide text.
     Returns True if llms.txt was changed.
     """
